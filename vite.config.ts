@@ -11,6 +11,29 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
   tanstackStart: {
+    prerender: { enabled: true, autoStaticPathsDiscovery: false },
+    pages: [
+      "/",
+      "/about",
+      "/editorial-policy",
+      "/sources",
+      "/archive",
+      "/privacy",
+      "/rss",
+      ...["breach", "machine", "watched", "manipulated", "infrastructure", "underground"].map(
+        (category) => `/category/${category}`,
+      ),
+      ...[
+        "il-prezzo-invisibile-dell-intelligenza-artificiale",
+        "sorveglianza-in-abbonamento",
+        "corsa-ai-dati-ai",
+        "data-breach-problema-di-tutti",
+        "internet-non-e-piu-quello-di-prima",
+        "open-source-sfida-ai-giganti",
+        "riconoscimento-facciale-permesso",
+        "algoritmi-e-attenzione",
+      ].map((slug) => `/articles/${slug}`),
+    ].map((path) => ({ path })),
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },

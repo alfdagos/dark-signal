@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Publication architecture
+- Keep articles and editorial information in browser-safe structured data modules, separate from reusable presentation components, to support a future static/Hugo migration.
+- Use TanStack file routes for article details, category archives and each information page; shared publication navigation and search live around the root Outlet.
+- Search and archive filtering operate on the bundled article collection without persistent storage or server APIs, keeping the publication independent of a backend.
+- Define portable editorial styling and semantic color tokens in src/styles.css; use editorial/tool Button variants for controls to preserve the design system.
+- Enumerate every concrete publication URL in vite.config.ts prerender pages when adding content, so the complete magazine is emitted as static HTML.

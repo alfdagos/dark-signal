@@ -1,23 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ArrowUpRight } from 'lucide-react';
+import { articles, editorialHead } from '@/data/articles';
+import { FeaturedArticle, CategoryLabel, ArticleMetadata, ArticleList, CategoryNavigation, EditorialManifesto } from '@/components/editorial/publication';
+export const Route = createFileRoute('/')({head:()=>editorialHead('Tecnologia. Potere. Conseguenze.','Le storie che raccontano cosa succede davvero dietro la tecnologia. AI, sorveglianza, cybersecurity e diritti digitali.'),component:Index});
+function Index() { const featured=articles[0]; if(!featured) return null; return <div className="container"><section className="masthead"><h1>DARK SIGNAL<span className="logo-marker">_</span></h1><div className="masthead-bottom"><p className="mono tagline">TECHNOLOGY. POWER. CONSEQUENCES.</p><p className="editorial-statement">Le storie che raccontano cosa succede davvero dietro la tecnologia.</p></div></section><div className="section-heading"><h2><span className="live-dot"/>IN PRIMO PIANO</h2><span className="mono text-muted-foreground">04 DICEMBRE 2026 / EDIZIONE 001</span></div><section className="feature-grid" aria-label="In primo piano"><FeaturedArticle article={featured}/><aside className="briefing"><div className="briefing-title mono"><span>IL SEGNALE, ADESSO</span><span>↙</span></div>{articles.slice(1,4).map(a=><article className="brief-item" key={a.slug}><CategoryLabel category={a.category}/><Link to="/articles/$slug" params={{slug:a.slug}}><h3>{a.title}</h3></Link><p>{a.excerpt}</p><ArticleMetadata article={a}/></article>)}</aside></section><section className="latest"><div className="section-heading"><h2><span className="live-dot"/>ULTIME SEGNALAZIONI</h2><Link to="/archive">TUTTO L’ARCHIVIO <ArrowUpRight size={14}/></Link></div><ArticleList items={[articles[1],articles[4],articles[5]].filter(a=>a!==undefined)}/></section><div className="section-heading"><h2>SEGUI LE FREQUENZE</h2><span className="mono text-muted-foreground">SEI MODI DI LEGGERE IL PRESENTE</span></div><CategoryNavigation/><EditorialManifesto/></div>; }
