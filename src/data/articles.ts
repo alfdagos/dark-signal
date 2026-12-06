@@ -2,6 +2,8 @@ import datacenter from "@/assets/datacenter.jpg.asset.json";
 import surveillance from "@/assets/surveillance.jpg.asset.json";
 import hardware from "@/assets/hardware.jpg.asset.json";
 
+const assetUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`;
+
 export const categories = [
   {
     slug: "breach",
@@ -103,7 +105,7 @@ export const articles: Article[] = [
       "text": "Il comunicato sottolinea incertezze legate all’adozione dell’AI, ai miglioramenti di efficienza, all’andamento economico e ai colli di bottiglia delle reti energetiche. Descrive anche possibili benefici dell’AI per il settore energetico. Le cifre sono scenari del rapporto pubblicato nel 2025, non una conferma di ciò che accadrà né un aggiornamento successivo."
     }
   ],
-  "coverImage": datacenter.url
+  "coverImage": assetUrl(datacenter.url)
 },
 {
   "slug": "clearview-cnil-sanzione-2022",
@@ -159,7 +161,7 @@ export const articles: Article[] = [
       "text": "Il procedimento riguardava anche l’esercizio dei diritti delle persone e la collaborazione con l’autorità. Questa sintesi ricostruisce il provvedimento del 2022: non presenta la multa come una notizia del 2026 e non afferma di conoscere lo stato attuale dei ricorsi o dell’esecuzione della decisione."
     }
   ],
-  "coverImage": surveillance.url
+  "coverImage": assetUrl(surveillance.url)
 },
 {
   "slug": "edpb-modelli-ai-dati-personali",
@@ -209,7 +211,7 @@ export const articles: Article[] = [
       "text": "L’EDPB precisa inoltre che l’uso di dati trattati illecitamente nello sviluppo può incidere sulla liceità dell’impiego del modello, salvo il caso in cui questo sia stato debitamente anonimizzato. Il parere offre criteri di analisi, non un’autorizzazione generale né una decisione su tutti i modelli disponibili."
     }
   ],
-  "coverImage": hardware.url
+  "coverImage": assetUrl(hardware.url)
 },
 {
   "slug": "23andme-ico-multa-dati-2025",
@@ -259,7 +261,7 @@ export const articles: Article[] = [
       "text": "L’ICO ha contestato misure di autenticazione e verifica inadeguate, controlli insufficienti sull’accesso ai dati genetici grezzi e una risposta poco efficace alle minacce. Lo stesso comunicato precisa che, entro la fine del 2024, i miglioramenti apportati da 23andMe erano sufficienti a porre fine alle violazioni individuate nella decisione provvisoria. La sanzione del 2025 e l’attacco del 2023 sono eventi distinti."
     }
   ],
-  "coverImage": hardware.url
+  "coverImage": assetUrl(hardware.url)
 },
 {
   "slug": "cma-cloud-concorrenza-2025",
@@ -310,7 +312,7 @@ export const articles: Article[] = [
       "text": "Il gruppo d’indagine raccomanda di dare priorità a indagini per valutare l’eventuale designazione di Microsoft e AWS con strategic market status nei rispettivi servizi cloud. Questa sintesi riferisce la decisione del luglio 2025: non afferma che la designazione o gli interventi successivi siano già stati adottati e non copre gli sviluppi posteriori."
     }
   ],
-  "coverImage": datacenter.url
+  "coverImage": assetUrl(datacenter.url)
 },
 {
   "slug": "osi-definizione-open-source-ai-2024",
@@ -361,7 +363,7 @@ export const articles: Article[] = [
       "text": "L’OSI descrive la versione 1.0 come un punto di partenza per continuare il lavoro con le comunità. Questa notizia riguarda l’annuncio del 2024: non presume che tutti gli operatori abbiano adottato la definizione, né che il testo sia rimasto invariato negli anni successivi."
     }
   ],
-  "coverImage": hardware.url
+  "coverImage": assetUrl(hardware.url)
 },
 {
   "slug": "edpb-riconoscimento-facciale-polizia-2023",
@@ -417,7 +419,7 @@ export const articles: Article[] = [
       "text": "Secondo il documento, la base normativa deve indicare con chiarezza condizioni e circostanze d’uso. Necessità e proporzionalità vanno valutate nel singolo scenario; un obiettivo di interesse generale non giustifica da solo una limitazione dei diritti. Questa sintesi riguarda le linee guida del 2023, non è una ricostruzione completa della normativa o delle prassi attuali."
     }
   ],
-  "coverImage": surveillance.url
+  "coverImage": assetUrl(surveillance.url)
 },
 {
   "slug": "commissione-ue-minori-piattaforme-2025",
@@ -468,7 +470,7 @@ export const articles: Article[] = [
       "text": "Il comunicato precisa che seguire le linee guida è volontario e non garantisce automaticamente il rispetto del DSA. La Commissione le utilizzerà come riferimento per valutare la conformità all’articolo 28, paragrafo 1. Le indicazioni riguardano le piattaforme accessibili ai minori, con l’eccezione delle micro e piccole imprese prevista nella pagina ufficiale."
     }
   ],
-  "coverImage": hardware.url
+  "coverImage": assetUrl(hardware.url)
 }
 ];
 export function searchArticles(query: string, category?: string) {
