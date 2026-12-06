@@ -12,6 +12,9 @@ from .sources import Candidate
 OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 EDITORIAL_GUIDE = Path(__file__).resolve().parents[1] / "EDITORIAL.md"
 EDITORIAL_RULES_HEADING = "## Regole editoriali per le bozze generate"
+JSON_RETRY_LIMIT = 1
+INITIAL_MAX_TOKENS = 3_000
+TRUNCATED_MAX_TOKENS = 6_000
 CATEGORY_DESCRIPTIONS = {
     "breach": "sicurezza informatica, vulnerabilità e criminalità digitale",
     "machine": "intelligenza artificiale, algoritmi e automazione",
@@ -20,6 +23,10 @@ CATEGORY_DESCRIPTIONS = {
     "infrastructure": "cloud, reti, semiconduttori ed energia digitale",
     "underground": "cultura hacker, open source e alternative indipendenti",
 }
+
+
+class _InvalidModelJSONError(RuntimeError):
+    pass
 
 
 def load_editorial_rules(path: Path = EDITORIAL_GUIDE) -> str:
@@ -54,7 +61,7 @@ def _parse_model_content(content: object) -> dict[str, object]:
     try:
         result = json.loads(text)
     except json.JSONDecodeError as error:
-        raise RuntimeError(f"OpenRouter did not return valid JSON: {error}") from error
+        raise _InvalidModelJSONError(f"OpenRouter did not return valid JSON: {error}") from error
     if not isinstance(result, dict):
         raise RuntimeError("OpenRouter response must be a JSON object.")
     return result
@@ -66,52 +73,86 @@ def _chat_json(api_key: str, model: str, system_prompt: str, user_prompt: str) -
     if not re.fullmatch(r"[A-Za-z0-9._/-]+(?::[A-Za-z0-9._-]+)?", model):
         raise RuntimeError("Model ID must use the OpenRouter provider/model[:variant] format.")
 
-    payload = json.dumps(
-        {
-            "model": model,
-            "temperature": 0.2,
-            "max_tokens": 3_000,
-            "response_format": {"type": "json_object"},
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-        }
-    ).encode("utf-8")
-    request = Request(
-        OPENROUTER_ENDPOINT,
-        data=payload,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://alfdagos.github.io/dark-signal/",
-            "X-Title": "DARK SIGNAL Editorial Engine",
-        },
-        method="POST",
-    )
-    try:
-        with urlopen(request, timeout=90) as response:
-            response_body = response.read(1_000_001)
-            if len(response_body) > 1_000_000:
-                raise RuntimeError("OpenRouter response exceeded the 1 MB safety limit.")
-    except HTTPError as error:
-        details = error.read(1_000).decode("utf-8", errors="replace")
-        raise RuntimeError(f"OpenRouter returned HTTP {error.code}: {details}") from error
-    except URLError as error:
-        raise RuntimeError(f"Could not reach OpenRouter: {error.reason}") from error
-    except TimeoutError as error:
-        raise RuntimeError("OpenRouter request timed out.") from error
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+    max_tokens = INITIAL_MAX_TOKENS
+    for attempt in range(JSON_RETRY_LIMIT + 1):
+        payload = json.dumps(
+            {
+                "model": model,
+                "temperature": 0.2,
+                "max_tokens": max_tokens,
+                "response_format": {"type": "json_object"},
+                "messages": messages,
+            }
+        ).encode("utf-8")
+        request = Request(
+            OPENROUTER_ENDPOINT,
+            data=payload,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://alfdagos.github.io/dark-signal/",
+                "X-Title": "DARK SIGNAL Editorial Engine",
+            },
+            method="POST",
+        )
+        try:
+            with urlopen(request, timeout=90) as response:
+                response_body = response.read(1_000_001)
+                if len(response_body) > 1_000_000:
+                    raise RuntimeError("OpenRouter response exceeded the 1 MB safety limit.")
+        except HTTPError as error:
+            details = error.read(1_000).decode("utf-8", errors="replace")
+            raise RuntimeError(f"OpenRouter returned HTTP {error.code}: {details}") from error
+        except URLError as error:
+            raise RuntimeError(f"Could not reach OpenRouter: {error.reason}") from error
+        except TimeoutError as error:
+            raise RuntimeError("OpenRouter request timed out.") from error
 
-    try:
-        response_data = json.loads(response_body)
-    except json.JSONDecodeError as error:
-        raise RuntimeError("OpenRouter returned an invalid response envelope.") from error
-    choices = response_data.get("choices") if isinstance(response_data, dict) else None
-    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
-        raise RuntimeError("OpenRouter response did not contain a completion choice.")
-    message = choices[0].get("message")
-    content = message.get("content") if isinstance(message, dict) else None
-    return _parse_model_content(content)
+        try:
+            response_data = json.loads(response_body)
+        except json.JSONDecodeError as error:
+            raise RuntimeError("OpenRouter returned an invalid response envelope.") from error
+        choices = response_data.get("choices") if isinstance(response_data, dict) else None
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            raise RuntimeError("OpenRouter response did not contain a completion choice.")
+
+        choice = choices[0]
+        finish_reason = choice.get("finish_reason")
+        message = choice.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        try:
+            result = _parse_model_content(content)
+        except _InvalidModelJSONError as error:
+            if attempt == JSON_RETRY_LIMIT:
+                raise RuntimeError(
+                    f"OpenRouter did not return valid JSON after retry "
+                    f"(finish_reason={finish_reason}): {error}"
+                ) from error
+        else:
+            if finish_reason != "length":
+                return result
+            if attempt == JSON_RETRY_LIMIT:
+                raise RuntimeError("OpenRouter truncated its JSON response after retry.")
+
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    f"{system_prompt}\n\n"
+                    "The previous completion was incomplete or invalid. Return exactly one complete "
+                    "valid JSON object, without Markdown fences or surrounding text."
+                ),
+            },
+            {"role": "user", "content": user_prompt},
+        ]
+        if finish_reason == "length":
+            max_tokens = TRUNCATED_MAX_TOKENS
+
+    raise RuntimeError("OpenRouter did not return a usable JSON response after retry.")
 
 
 def select_candidate(candidates: list[Candidate], api_key: str, model: str) -> int:

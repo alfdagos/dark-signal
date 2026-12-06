@@ -264,6 +264,55 @@ class ArticleValidationTests(unittest.TestCase):
         self.assertEqual(result, {"ok": True})
         self.assertEqual(json.loads(request.data)["model"], model)
 
+    def test_chat_retries_when_model_content_is_invalid_json(self) -> None:
+        def response_with_content(content: str, finish_reason: str) -> MagicMock:
+            response = MagicMock()
+            response.__enter__.return_value = response
+            response.read.return_value = json.dumps(
+                {"choices": [{"message": {"content": content}, "finish_reason": finish_reason}]}
+            ).encode("utf-8")
+            return response
+
+        with patch(
+            "editorial_engine.model.urlopen",
+            side_effect=[
+                response_with_content('{"title":"Un articolo non finito', "length"),
+                response_with_content('{"ok":true}', "stop"),
+            ],
+        ) as urlopen:
+            result = _chat_json("test-key", "nvidia/nemotron-3.5-super-vl:free", "system", "user")
+
+        self.assertEqual(result, {"ok": True})
+        self.assertEqual(urlopen.call_count, 2)
+        requests = [json.loads(call.args[0].data) for call in urlopen.call_args_list]
+        self.assertEqual(requests[0]["max_tokens"], 3_000)
+        self.assertEqual(requests[1]["max_tokens"], 6_000)
+        self.assertIn("complete valid JSON object", requests[1]["messages"][0]["content"])
+
+    def test_chat_retries_invalid_json_even_when_response_was_not_truncated(self) -> None:
+        def response_with_content(content: str) -> MagicMock:
+            response = MagicMock()
+            response.__enter__.return_value = response
+            response.read.return_value = json.dumps(
+                {"choices": [{"message": {"content": content}, "finish_reason": "stop"}]}
+            ).encode("utf-8")
+            return response
+
+        with patch(
+            "editorial_engine.model.urlopen",
+            side_effect=[
+                response_with_content('{"title":"broken'),
+                response_with_content('{"ok":true}'),
+            ],
+        ) as urlopen:
+            result = _chat_json("test-key", "nvidia/nemotron-3.5-super-vl:free", "system", "user")
+
+        self.assertEqual(result, {"ok": True})
+        self.assertEqual(urlopen.call_count, 2)
+        retry_request = json.loads(urlopen.call_args.args[0].data)
+        self.assertEqual(retry_request["max_tokens"], 3_000)
+        self.assertIn("complete valid JSON object", retry_request["messages"][0]["content"])
+
     def test_writer_loads_editorial_rules_from_the_markdown_guide(self) -> None:
         rules = load_editorial_rules()
         with patch("editorial_engine.model._chat_json", return_value=self.payload) as chat_json:
