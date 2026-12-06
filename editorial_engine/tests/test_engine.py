@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+import json
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
-from editorial_engine.model import _parse_model_content, load_editorial_rules, write_article
+from editorial_engine.model import _chat_json, _parse_model_content, load_editorial_rules, write_article
 from editorial_engine.__main__ import generate_draft
 from editorial_engine.publisher import (
     choose_output_path,
@@ -241,6 +242,21 @@ class ArticleValidationTests(unittest.TestCase):
         self.assertEqual(_parse_model_content('```json\n{"selected_index": 0}\n```'), {"selected_index": 0})
         with self.assertRaisesRegex(RuntimeError, "JSON object"):
             _parse_model_content("[1, 2]")
+
+    def test_chat_accepts_openrouter_model_ids_with_a_free_tier_suffix(self) -> None:
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.read.return_value = (
+            b'{"choices":[{"message":{"content":"{\\"ok\\":true}"}}]}'
+        )
+        model = "nvidia/nemotron-3.5-super-vl:free"
+
+        with patch("editorial_engine.model.urlopen", return_value=response) as urlopen:
+            result = _chat_json("test-key", model, "system", "user")
+
+        request = urlopen.call_args.args[0]
+        self.assertEqual(result, {"ok": True})
+        self.assertEqual(json.loads(request.data)["model"], model)
 
     def test_writer_loads_editorial_rules_from_the_markdown_guide(self) -> None:
         rules = load_editorial_rules()

@@ -64,7 +64,7 @@ def _parse_model_content(content: object) -> dict[str, object]:
 def _chat_json(api_key: str, model: str, system_prompt: str, user_prompt: str) -> dict[str, object]:
     if not api_key.strip():
         raise RuntimeError("Set the OPENROUTER_API_KEY environment variable before generating a draft.")
-    if not re.fullmatch(r"[A-Za-z0-9._/-]+", model):
+    if not re.fullmatch(r"[A-Za-z0-9._/-]+(?::[A-Za-z0-9._-]+)?", model):
         raise RuntimeError("OPENROUTER_MODEL must be a model identifier such as openai/gpt-4o-mini.")
 
     payload = json.dumps(
