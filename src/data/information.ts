@@ -15,7 +15,7 @@ export const information = {
       },
       {
         title: "Questa prima edizione",
-        text: "Il sito è una dimostrazione del progetto. Gli articoli sono esempi editoriali prodotti con assistenza AI, non inchieste giornalistiche verificate. Anche le immagini sono generate e illustrative: non documentano eventi reali.",
+        text: "Gli articoli sono sintesi originali in italiano di notizie, comunicati e documenti realmente pubblicati online. Ogni testo rimanda alle fonti precise e ne riporta la data. La selezione comprende eventi di anni diversi, non un flusso di ultime notizie. La rielaborazione è assistita da AI e non costituisce un’inchiesta originale o un fact-checking umano indipendente. Le immagini restano generate e illustrative: non documentano gli eventi descritti.",
       },
     ],
   },
@@ -27,15 +27,15 @@ export const information = {
     sections: [
       {
         title: "Fonti e fact-checking",
-        text: "Per un articolo reale, ogni affermazione rilevante deve essere sostenuta da documenti, testimonianze o riscontri verificabili. Le fonti devono essere contestualizzate e, dove possibile, accessibili. Questa edizione dimostrativa non è stata sottoposta a fact-checking umano.",
+        text: "Le sintesi attuali si basano su documenti e comunicati identificabili, consultati online e collegati in ogni articolo. I fatti e le valutazioni vengono attribuiti alla fonte; previsioni, raccomandazioni e decisioni sono distinti. Non dichiariamo una verifica giornalistica indipendente o una revisione umana mai avvenuta.",
       },
       {
         title: "Correzioni",
-        text: "Gli errori devono essere corretti in modo visibile, con la data e una spiegazione della modifica. Non si riscrivono silenziosamente fatti sostanziali. Un canale per segnalare correzioni sarà disponibile quando inizierà la pubblicazione effettiva.",
+        text: "Gli errori devono essere corretti in modo visibile, con la data e una spiegazione della modifica. Non si riscrivono silenziosamente fatti sostanziali. Nota del 5 dicembre 2026: gli otto esempi inventati della prima dimostrazione sono stati sostituiti con sintesi di fonti online reali, con nuove date e collegamenti originali. Il sito non dispone ancora di un canale dedicato alle segnalazioni.",
       },
       {
         title: "Assistenza AI",
-        text: "L’AI può assistere nella preparazione di bozze, nella traduzione e nell’organizzazione dei materiali. Non può sostituire riscontri, fonti o responsabilità editoriale. I contenuti attuali sono dimostrativi e assistiti da AI; non dichiariamo una verifica umana mai avvenuta.",
+        text: "L’AI assiste nella sintesi e nella rielaborazione in italiano di materiali reali. Non sostituisce le fonti o la responsabilità editoriale. I testi non sono copie integrali degli originali e non sono stati sottoposti a fact-checking umano indipendente. I link permettono di consultare direttamente i documenti su cui si basano.",
       },
       {
         title: "Indipendenza e conflitti",
@@ -47,19 +47,19 @@ export const information = {
     eyebrow: "FONTI E METODO",
     title: "Seguire le tracce. Mostrare il percorso.",
     subtitle:
-      "Un’inchiesta non è soltanto una conclusione: è il percorso che permette a chi legge di valutarla.",
+      "Le fonti originali permettono di distinguere fatti, valutazioni e previsioni, e di controllare il contesto delle notizie.",
     sections: [
       {
         title: "Documenti prima delle promesse",
-        text: "Il metodo previsto parte da documenti originali, dati pubblici, ricerche e testimonianze. Ogni elemento deve essere letto nel proprio contesto. Una fonte autorevole non conferma automaticamente ogni affermazione di un articolo.",
+        text: "Questa selezione parte da comunicati istituzionali, decisioni, rapporti e annunci pubblicati online. Le sintesi riportano solo elementi presenti nei materiali consultati e attribuiscono le valutazioni ai rispettivi autori. Un comunicato di un’organizzazione non equivale a una verifica indipendente di tutte le sue conclusioni.",
       },
       {
         title: "Che cosa trovi negli articoli",
-        text: "I riferimenti presenti nei testi dimostrativi rimandano a organizzazioni e risorse reali utili per approfondire i temi. Non sono citazioni puntuali né la prova che queste organizzazioni abbiano verificato i nostri testi.",
+        text: "Ogni articolo indica il documento principale e riporta link diretto, editore e data delle fonti utilizzate. La data in evidenza è quella della pubblicazione della fonte, non una data inventata di attualità. La selezione è del 5 dicembre 2026 e comprende notizie del 2022–2025: non viene aggiornata automaticamente e non copre eventuali sviluppi successivi.",
       },
       {
         title: "Proteggere le persone",
-        text: "Le fonti riservate richiedono una valutazione dei rischi e strumenti adeguati. Questo sito dimostrativo non offre un canale sicuro per inviare informazioni riservate. Non inviare qui documenti sensibili.",
+        text: "Le fonti riservate richiedono una valutazione dei rischi e strumenti adeguati. Questo sito non offre un canale sicuro per inviare informazioni riservate. Non inviare qui documenti sensibili.",
       },
       {
         title: "Immagini e contesto",
@@ -83,7 +83,7 @@ export const information = {
       },
       {
         title: "Hosting",
-        text: "L’infrastruttura che ospita questa dimostrazione può trattare log tecnici o telemetria secondo le proprie condizioni. Questa pagina descrive il progetto dimostrativo e dovrà essere aggiornata prima della pubblicazione editoriale effettiva.",
+        text: "L’infrastruttura che ospita il sito può trattare log tecnici o telemetria secondo le proprie condizioni. Questa pagina descrive la configurazione attuale e dovrà essere aggiornata se verranno aggiunti altri servizi o forme di raccolta dei dati.",
       },
     ],
   },
@@ -98,8 +98,8 @@ export const information = {
         text: "RSS permette di seguire le nuove storie dal lettore che preferisci, senza un account e senza affidare l’ordine degli articoli a un social network.",
       },
       {
-        title: "Edizione dimostrativa",
-        text: "Il feed non è ancora attivo. Nel frattempo puoi consultare tutti i testi dimostrativi nell’archivio. Nessuna iscrizione è richiesta.",
+        title: "Feed non ancora attivo",
+        text: "Il feed non è ancora attivo. Nel frattempo puoi consultare le notizie selezionate nell’archivio. Nessuna iscrizione è richiesta.",
       },
     ],
   },

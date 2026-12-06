@@ -1,9 +1,9 @@
 # DARK SIGNAL — publication guide
 
 ## Content and migration
-`src/data/articles.ts` holds the article model, categories, sample articles and search helpers. Each article contains a slug, title, subtitle, category, date, reading time, excerpt, cover image, body blocks, source references and tags. Body blocks are paragraphs, H2/H3 headings, quotations or images. They can be exported to Markdown and Hugo front matter without changing the visual system.
+`src/data/articles.ts` holds the article model, categories, source-backed Italian summaries and search helpers. Each article contains a slug, title, subtitle, category, date, reading time, excerpt, cover image, body blocks, source references and tags. Body blocks are paragraphs, H2/H3 headings, quotations or images. They can be exported to Markdown and Hugo front matter without changing the visual system.
 
-`src/data/information.ts` contains the publication information pages. Current content and images are illustrative, AI-assisted and not human-verified. Source links are contextual references, not evidence of a reported investigation.
+`src/data/information.ts` contains the publication information pages. Articles are original Italian summaries assisted by AI of identifiable online documents and announcements, not invented examples or independently reported investigations. Every source includes its URL, publisher and original publication date. Article dates reflect the primary source publication; the separate edition date identifies the selection. These are curated historical stories, not an automatically updated news feed. Images remain AI-generated illustrations, not documentary evidence.
 
 ## Components
 - `Header` manages desktop/mobile navigation and an accessible, keyboard-dismissable search dialog. Search runs locally on bundled articles.

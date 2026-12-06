@@ -48,7 +48,7 @@ export function Header() {
         <div className="topline mono">
           <span>
             <span className="live-dot" />
-            GIORNALISMO TECNOLOGICO INDIPENDENTE
+            RASSEGNA TECNOLOGICA INDIPENDENTE
           </span>
           <span>VOL. 001 / ITALIA</span>
         </div>
@@ -174,8 +174,7 @@ export function Footer() {
         <div className="footer-bottom mono">
           <span>© 2026 DARK SIGNAL / INDIPENDENTE, PER SCELTA.</span>
           <span>
-            EDIZIONE DIMOSTRATIVA · TESTI E IMMAGINI ASSISTITI DA AI · NON VERIFICATI DA UNA
-            REDAZIONE UMANA
+            NOTIZIE DA FONTI REALI · SINTESI ASSISTITE DA AI · IMMAGINI ILLUSTRATIVE GENERATE
           </span>
         </div>
       </div>

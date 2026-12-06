@@ -943,6 +943,25 @@ footer {
     font-size: 18px;
   }
 }
+@media (max-width: 360px) {
+  .category-navigation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .masthead h1 {
+    font-size: 41px;
+  }
+  .masthead h1 .logo-marker {
+    font-size: 28px;
+  }
+  .feature h2 {
+    font-size: 29px;
+    overflow-wrap: anywhere;
+  }
+  .article-heading h1 {
+    font-size: 33px;
+    overflow-wrap: anywhere;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
