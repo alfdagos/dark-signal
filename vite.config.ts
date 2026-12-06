@@ -8,10 +8,17 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { resolve } from "node:path";
+import { categories } from "./src/data/categories";
+import { createMarkdownArticlesPlugin, getMarkdownArticleSlugs } from "./scripts/markdown-articles";
+
+const articlesDirectory = resolve(process.cwd(), "content/articles");
+const publicDirectory = resolve(process.cwd(), "public");
 
 export default defineConfig({
   vite: {
     base: process.env["VITE_BASE_PATH"] ?? "/",
+    plugins: [createMarkdownArticlesPlugin(articlesDirectory, publicDirectory)],
   },
   tanstackStart: {
     prerender: { enabled: true, autoStaticPathsDiscovery: false },
@@ -23,19 +30,8 @@ export default defineConfig({
       "/archive",
       "/privacy",
       "/rss",
-      ...["breach", "machine", "watched", "manipulated", "infrastructure", "underground"].map(
-        (category) => `/category/${category}`,
-      ),
-      ...[
-        "iea-ai-data-center-elettricita-2030",
-        "clearview-cnil-sanzione-2022",
-        "edpb-modelli-ai-dati-personali",
-        "23andme-ico-multa-dati-2025",
-        "cma-cloud-concorrenza-2025",
-        "osi-definizione-open-source-ai-2024",
-        "edpb-riconoscimento-facciale-polizia-2023",
-        "commissione-ue-minori-piattaforme-2025",
-      ].map((slug) => `/articles/${slug}`),
+      ...categories.map(({ slug }) => `/category/${slug}`),
+      ...getMarkdownArticleSlugs(articlesDirectory).map((slug) => `/articles/${slug}`),
     ].map((path) => ({ path })),
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

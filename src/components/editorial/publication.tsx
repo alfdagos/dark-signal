@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import { articles, categories, formatDate, type Article } from "@/data/articles";
 export function CategoryLabel({ category }: { category: string }) {
   return (
@@ -110,24 +111,7 @@ export function EditorialManifesto() {
 export function ArticleBody({ article }: { article: Article }) {
   return (
     <div className="article-body">
-      {article.body.map((b, i) =>
-        b.type === "paragraph" ? (
-          <p key={i}>{b.text}</p>
-        ) : b.type === "h2" ? (
-          <h2 key={i}>{b.text}</h2>
-        ) : b.type === "h3" ? (
-          <h3 key={i}>{b.text}</h3>
-        ) : b.type === "quote" ? (
-          <blockquote key={i}>{b.text}</blockquote>
-        ) : (
-          <figure key={i}>
-            <img src={b.url} alt={b.alt} loading="lazy" />
-            <figcaption className="mono image-credit">
-              Immagine illustrativa
-            </figcaption>
-          </figure>
-        ),
-      )}
+      <ReactMarkdown>{article.bodyMarkdown}</ReactMarkdown>
     </div>
   );
 }

@@ -1,6 +1,50 @@
 import { describe, expect, it } from "vitest";
-import { articles, categories, searchArticles } from "@/data/articles";
+import {
+  articles,
+  categories,
+  getArticle,
+  orderArticlesByPublishedAt,
+  searchArticles,
+} from "@/data/articles";
+import { categorySlugs } from "@/data/categories";
+import { getMarkdownArticleSlugs, parseMarkdownArticle } from "../../scripts/markdown-articles";
+import { resolve } from "node:path";
+
 describe("Publication search and archives", () => {
+  it("keeps every article in its own Markdown file", () => {
+    const markdownSlugs = getMarkdownArticleSlugs(resolve(process.cwd(), "content/articles"));
+
+    expect(markdownSlugs).toHaveLength(articles.length);
+    expect(markdownSlugs).toEqual(articles.map((article) => article.slug).sort());
+    expect(articles.every((article) => article.bodyMarkdown.length > 0)).toBe(true);
+  });
+  it("fails the build input on missing required Markdown metadata", () => {
+    expect(() =>
+      parseMarkdownArticle("---\ncategory: unknown\n---\nBody", "invalid-story", "public"),
+    ).toThrow(/Invalid front matter/);
+  });
+  it("loads Markdown articles into the shared category archive and detail data", () => {
+    const article = getArticle("iea-ai-data-center-elettricita-2030");
+
+    expect(article?.bodyMarkdown).toContain("Una previsione, non un dato già osservato");
+    expect(articles[0]?.slug).toBe(article?.slug);
+    expect(searchArticles("", "machine").map((item) => item.slug)).toContain(article?.slug);
+  });
+  it("orders newly published articles ahead of the existing edition", () => {
+    const existing = articles.find((article) => article.slug === "clearview-cnil-sanzione-2022");
+    expect(existing).toBeDefined();
+    if (!existing) return;
+
+    const newest = {
+      ...existing,
+      slug: "newly-published-story",
+      publishedAt: "2026-12-06T09:30:00Z",
+    };
+    expect(orderArticlesByPublishedAt([existing, newest]).map((article) => article.slug)).toEqual([
+      "newly-published-story",
+      existing.slug,
+    ]);
+  });
   it("finds the sourced IEA coverage", () => {
     expect(searchArticles("IEA").map((a) => a.slug)).toEqual([
       "iea-ai-data-center-elettricita-2030",
@@ -22,6 +66,7 @@ describe("Publication search and archives", () => {
   });
   it("has content in all six editorial categories", () => {
     expect(categories).toHaveLength(6);
+    expect(categories.map((category) => category.slug)).toEqual(categorySlugs);
     for (const category of categories) {
       expect(articles.some((a) => a.category === category.slug)).toBe(true);
     }
@@ -47,8 +92,14 @@ describe("Publication search and archives", () => {
   });
   it("uses original source publication dates rather than invented current dates", () => {
     expect(articles.map((article) => article.date)).toEqual([
-      "2025-04-10", "2022-10-20", "2024-12-18", "2025-06-17",
-      "2025-07-31", "2024-10-28", "2023-05-17", "2025-07-14",
+      "2025-04-10",
+      "2022-10-20",
+      "2024-12-18",
+      "2025-06-17",
+      "2025-07-31",
+      "2024-10-28",
+      "2023-05-17",
+      "2025-07-14",
     ]);
     for (const article of articles) {
       expect(article.date).toBe(article.sources[0]?.date);
