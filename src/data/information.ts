@@ -14,8 +14,8 @@ export const information = {
         text: "Il progetto nasce con un’identità autonoma, senza una linea editoriale dettata dai produttori di tecnologia. L’indipendenza è un impegno da rendere trasparente: eventuali finanziamenti, conflitti di interesse e collaborazioni dovranno essere dichiarati.",
       },
       {
-        title: "Questa prima edizione",
-        text: "Gli articoli sono sintesi originali in italiano di notizie, comunicati e documenti realmente pubblicati online. Ogni testo rimanda alle fonti precise e ne riporta la data. La selezione comprende eventi di anni diversi, non un flusso di ultime notizie. La rielaborazione è assistita da AI e non costituisce un’inchiesta originale o un fact-checking umano indipendente. Le immagini restano generate e illustrative: non documentano gli eventi descritti.",
+        title: "Temi e prospettive",
+        text: "DARK SIGNAL racconta i cambiamenti prodotti dalla tecnologia, con attenzione all’intelligenza artificiale, alla sorveglianza, alle piattaforme digitali e alle infrastrutture. Al centro ci sono le conseguenze per le persone, le istituzioni e la società.",
       },
     ],
   },
@@ -23,19 +23,15 @@ export const information = {
     eyebrow: "RESPONSABILITÀ EDITORIALE",
     title: "Le regole prima delle storie.",
     subtitle:
-      "Trasparenza delle fonti, verifica e indipendenza sono il punto di partenza. Non una dichiarazione di qualità già raggiunta.",
+      "Accuratezza, indipendenza e responsabilità guidano la linea editoriale.",
     sections: [
       {
-        title: "Fonti e fact-checking",
-        text: "Le sintesi attuali si basano su documenti e comunicati identificabili, consultati online e collegati in ogni articolo. I fatti e le valutazioni vengono attribuiti alla fonte; previsioni, raccomandazioni e decisioni sono distinti. Non dichiariamo una verifica giornalistica indipendente o una revisione umana mai avvenuta.",
+        title: "Accuratezza",
+        text: "Fatti, dichiarazioni, previsioni e opinioni sono presentati in modo distinto. Le posizioni espresse sono attribuite ai soggetti cui appartengono.",
       },
       {
         title: "Correzioni",
-        text: "Gli errori devono essere corretti in modo visibile, con la data e una spiegazione della modifica. Non si riscrivono silenziosamente fatti sostanziali. Nota del 5 dicembre 2026: gli otto esempi inventati della prima dimostrazione sono stati sostituiti con sintesi di fonti online reali, con nuove date e collegamenti originali. Il sito non dispone ancora di un canale dedicato alle segnalazioni.",
-      },
-      {
-        title: "Assistenza AI",
-        text: "L’AI assiste nella sintesi e nella rielaborazione in italiano di materiali reali. Non sostituisce le fonti o la responsabilità editoriale. I testi non sono copie integrali degli originali e non sono stati sottoposti a fact-checking umano indipendente. I link permettono di consultare direttamente i documenti su cui si basano.",
+        text: "Le correzioni sostanziali sono indicate in modo chiaro, con la data e una descrizione della modifica.",
       },
       {
         title: "Indipendenza e conflitti",
@@ -44,26 +40,21 @@ export const information = {
     ],
   },
   sources: {
-    eyebrow: "FONTI E METODO",
-    title: "Seguire le tracce. Mostrare il percorso.",
-    subtitle:
-      "Le fonti originali permettono di distinguere fatti, valutazioni e previsioni, e di controllare il contesto delle notizie.",
+    eyebrow: "RIFERIMENTI",
+    title: "Documenti e fonti.",
+    subtitle: "Documenti, decisioni e comunicati relativi ai temi trattati.",
     sections: [
       {
-        title: "Documenti prima delle promesse",
-        text: "Questa selezione parte da comunicati istituzionali, decisioni, rapporti e annunci pubblicati online. Le sintesi riportano solo elementi presenti nei materiali consultati e attribuiscono le valutazioni ai rispettivi autori. Un comunicato di un’organizzazione non equivale a una verifica indipendente di tutte le sue conclusioni.",
+        title: "Documenti e comunicati",
+        text: "I riferimenti includono documenti istituzionali, rapporti e comunicati degli enti citati.",
       },
       {
-        title: "Che cosa trovi negli articoli",
-        text: "Ogni articolo indica il documento principale e riporta link diretto, editore e data delle fonti utilizzate. La data in evidenza è quella della pubblicazione della fonte, non una data inventata di attualità. La selezione è del 5 dicembre 2026 e comprende notizie del 2022–2025: non viene aggiornata automaticamente e non copre eventuali sviluppi successivi.",
+        title: "Date e contesto",
+        text: "Le date delle fonti e degli eventi sono riportate nelle singole pagine.",
       },
       {
-        title: "Proteggere le persone",
-        text: "Le fonti riservate richiedono una valutazione dei rischi e strumenti adeguati. Questo sito non offre un canale sicuro per inviare informazioni riservate. Non inviare qui documenti sensibili.",
-      },
-      {
-        title: "Immagini e contesto",
-        text: "Tutte le fotografie di questa edizione sono immagini illustrative generate con AI. Non sono fotografie di luoghi identificati né prove documentali. La loro natura è indicata nelle pagine degli articoli.",
+        title: "Immagini illustrative",
+        text: "Le immagini hanno finalità illustrative e non costituiscono documentazione visiva degli eventi descritti.",
       },
     ],
   },
@@ -99,7 +90,7 @@ export const information = {
       },
       {
         title: "Feed non ancora attivo",
-        text: "Il feed non è ancora attivo. Nel frattempo puoi consultare le notizie selezionate nell’archivio. Nessuna iscrizione è richiesta.",
+        text: "Il feed non è ancora attivo. Nel frattempo puoi consultare l’archivio. Nessuna iscrizione è richiesta.",
       },
     ],
   },

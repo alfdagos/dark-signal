@@ -549,15 +549,6 @@ footer {
   width: 100%;
   margin-block: 15px;
 }
-.demo-note {
-  color: var(--muted-foreground);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.8;
-  padding: 18px 0;
-  border-block: 1px solid var(--border);
-  margin-bottom: 30px;
-}
 .sources {
   border-top: 1px solid var(--border);
   margin-top: 36px;

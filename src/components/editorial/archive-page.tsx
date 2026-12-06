@@ -15,7 +15,7 @@ export function ArchivePage({ category }: { category?: string }) {
         <h1>{current?.name ?? "L’archivio del segnale."}</h1>
         <p>
           {current?.description ??
-            "Le storie, le domande e le conseguenze. Tutti i testi della nostra prima edizione dimostrativa."}
+            "Approfondimenti su tecnologia, potere e conseguenze."}
         </p>
       </header>
       {!category && (

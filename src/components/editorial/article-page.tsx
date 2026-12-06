@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { articles, editionDate, formatDate, type Article } from "@/data/articles";
+import { articles, formatDate, type Article } from "@/data/articles";
 import {
   CategoryLabel,
   ArticleMetadata,
@@ -17,7 +17,7 @@ export function ArticlePage({ article }: { article: Article }) {
         <CategoryLabel category={article.category} />
         <h1>{article.title}</h1>
         <p className="subtitle">{article.subtitle}</p>
-        <span className="mono">DARK SIGNAL / RASSEGNA DA FONTI ONLINE</span>
+        <span className="mono">DARK SIGNAL / TECNOLOGIA E SOCIETÀ</span>
         <ArticleMetadata article={article} />
       </header>
       <img
@@ -27,14 +27,9 @@ export function ArticlePage({ article }: { article: Article }) {
         fetchPriority="high"
       />
       <p className="mono image-credit">
-        IMMAGINE ILLUSTRATIVA GENERATA CON AI / NON DOCUMENTA UN LUOGO REALE
+        IMMAGINE ILLUSTRATIVA / NON DOCUMENTA UN LUOGO REALE
       </p>
       <div className="reading-column">
-        <p className="demo-note">
-          SINTESI DA FONTI REALI — Rielaborazione in italiano assistita da AI, non un’inchiesta
-          originale né un fact-checking umano indipendente. La data dell’articolo è quella della
-          fonte; selezione del {formatDate(editionDate)}. Non comprende eventuali sviluppi successivi.
-        </p>
         {article.sources[0] && (
           <p>
             Fonte principale: {article.sources[0].publisher} · {formatDate(article.sources[0].date)}.

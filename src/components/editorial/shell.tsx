@@ -164,7 +164,7 @@ export function Footer() {
           <nav className="footer-links" aria-label="Informazioni editoriali">
             <Link to="/about">Chi siamo</Link>
             <Link to="/editorial-policy">Politica editoriale</Link>
-            <Link to="/sources">Fonti e metodo</Link>
+            <Link to="/sources">Fonti</Link>
             <Link to="/privacy">Privacy</Link>
             <Link to="/rss">
               RSS <ArrowUpRight size={11} className="inline" />
@@ -174,7 +174,7 @@ export function Footer() {
         <div className="footer-bottom mono">
           <span>© 2026 DARK SIGNAL / INDIPENDENTE, PER SCELTA.</span>
           <span>
-            NOTIZIE DA FONTI REALI · SINTESI ASSISTITE DA AI · IMMAGINI ILLUSTRATIVE GENERATE
+            TECNOLOGIA · POTERE · CONSEGUENZE
           </span>
         </div>
       </div>

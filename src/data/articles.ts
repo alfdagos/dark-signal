@@ -158,7 +158,7 @@ export const articles: Article[] = [
     },
     {
       "type": "paragraph",
-      "text": "Il procedimento riguardava anche l’esercizio dei diritti delle persone e la collaborazione con l’autorità. Questa sintesi ricostruisce il provvedimento del 2022: non presenta la multa come una notizia del 2026 e non afferma di conoscere lo stato attuale dei ricorsi o dell’esecuzione della decisione."
+      "text": "Il procedimento riguardava anche l’esercizio dei diritti delle persone e la collaborazione con l’autorità."
     }
   ],
   "coverImage": assetUrl(surveillance.url)
@@ -301,7 +301,7 @@ export const articles: Article[] = [
     },
     {
       "type": "paragraph",
-      "text": "La CMA ritiene che alcune pratiche di licenza di Microsoft riducano la competitività delle offerte cloud di AWS e Google quando incorporano determinati prodotti software Microsoft. Si tratta delle conclusioni dell’autorità nell’indagine, non di una nostra valutazione indipendente."
+      "text": "La CMA ritiene che alcune pratiche di licenza di Microsoft riducano la competitività delle offerte cloud di AWS e Google quando incorporano determinati prodotti software Microsoft. Questa valutazione è contenuta nella decisione dell’autorità."
     },
     {
       "type": "h2",
@@ -309,7 +309,7 @@ export const articles: Article[] = [
     },
     {
       "type": "paragraph",
-      "text": "Il gruppo d’indagine raccomanda di dare priorità a indagini per valutare l’eventuale designazione di Microsoft e AWS con strategic market status nei rispettivi servizi cloud. Questa sintesi riferisce la decisione del luglio 2025: non afferma che la designazione o gli interventi successivi siano già stati adottati e non copre gli sviluppi posteriori."
+      "text": "Il gruppo d’indagine raccomanda di dare priorità a indagini per valutare l’eventuale designazione di Microsoft e AWS con strategic market status nei rispettivi servizi cloud. La raccomandazione non costituisce una designazione già adottata."
     }
   ],
   "coverImage": assetUrl(datacenter.url)
@@ -416,7 +416,7 @@ export const articles: Article[] = [
     },
     {
       "type": "paragraph",
-      "text": "Secondo il documento, la base normativa deve indicare con chiarezza condizioni e circostanze d’uso. Necessità e proporzionalità vanno valutate nel singolo scenario; un obiettivo di interesse generale non giustifica da solo una limitazione dei diritti. Questa sintesi riguarda le linee guida del 2023, non è una ricostruzione completa della normativa o delle prassi attuali."
+      "text": "Secondo il documento, la base normativa deve indicare con chiarezza condizioni e circostanze d’uso. Necessità e proporzionalità vanno valutate nel singolo scenario; un obiettivo di interesse generale non giustifica da solo una limitazione dei diritti."
     }
   ],
   "coverImage": assetUrl(surveillance.url)

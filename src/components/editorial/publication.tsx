@@ -123,7 +123,7 @@ export function ArticleBody({ article }: { article: Article }) {
           <figure key={i}>
             <img src={b.url} alt={b.alt} loading="lazy" />
             <figcaption className="mono image-credit">
-              Immagine illustrativa generata con AI
+              Immagine illustrativa
             </figcaption>
           </figure>
         ),
@@ -136,8 +136,7 @@ export function SourceList({ article }: { article: Article }) {
     <section className="sources">
       <h2>Fonti e riferimenti</h2>
       <p>
-        Documenti e comunicati su cui si basa questa sintesi. I fatti e le valutazioni sono
-        attribuiti alle rispettive fonti; i testi originali sono consultabili ai link seguenti.
+        Documenti e comunicati relativi alla notizia.
       </p>
       <ol>
         {article.sources.map((s) => (
@@ -150,7 +149,7 @@ export function SourceList({ article }: { article: Article }) {
         ))}
       </ol>
       <Link className="read-link" to="/sources">
-        IL NOSTRO METODO <ArrowRight size={15} />
+        CONSULTA LE FONTI <ArrowRight size={15} />
       </Link>
     </section>
   );
