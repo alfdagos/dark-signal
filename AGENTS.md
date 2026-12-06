@@ -35,3 +35,4 @@ use the editor.
 - Search and archive filtering operate on the bundled article collection without persistent storage or server APIs, keeping the publication independent of a backend.
 - Define portable editorial styling and semantic color tokens in src/styles.css; use editorial/tool Button variants for controls to preserve the design system.
 - Enumerate every concrete publication URL in vite.config.ts prerender pages when adding content, so the complete magazine is emitted as static HTML.
+- Store a publisher and original publication date with every source; distinguish the source date from the curated edition date so historical news is not presented as breaking news.

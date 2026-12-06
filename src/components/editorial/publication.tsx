@@ -29,7 +29,7 @@ export function FeaturedArticle({ article }: { article: Article }) {
         <p>{article.subtitle}</p>
         <ArticleMetadata article={article} />
         <Link className="read-link" to="/articles/$slug" params={{ slug: article.slug }}>
-          LEGGI L’INCHIESTA <ArrowUpRight size={15} />
+          LEGGI LA NOTIZIA <ArrowUpRight size={15} />
         </Link>
       </div>
     </article>
@@ -136,8 +136,8 @@ export function SourceList({ article }: { article: Article }) {
     <section className="sources">
       <h2>Fonti e riferimenti</h2>
       <p>
-        Risorse di contesto per approfondire il tema. Non costituiscono la verifica puntuale di
-        questo testo dimostrativo.
+        Documenti e comunicati su cui si basa questa sintesi. I fatti e le valutazioni sono
+        attribuiti alle rispettive fonti; i testi originali sono consultabili ai link seguenti.
       </p>
       <ol>
         {article.sources.map((s) => (
@@ -145,6 +145,7 @@ export function SourceList({ article }: { article: Article }) {
             <a href={s.url} target="_blank" rel="noopener noreferrer">
               {s.title} ↗
             </a>
+            <p className="mono">{s.publisher} / {formatDate(s.date)}</p>
           </li>
         ))}
       </ol>
