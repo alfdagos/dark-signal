@@ -40,12 +40,12 @@ Queste regole guidano la scrittura dopo la selezione della fonte. Il generatore 
 
 - Scrivi un articolo originale in italiano chiaro e misurato: non copiare il testo della fonte e non imitare la voce riconoscibile di altre testate.
 - Apri spiegando che cosa è successo; indica attori, data e contesto quando la fonte li documenta.
-- Usa solo fatti sostenuti dalla fonte primaria selezionata. Attribuisci dichiarazioni e affermazioni a chi le ha formulate; distingui fatti confermati, accuse, previsioni e opinioni.
+- Dai priorità a documenti e dichiarazioni di prima mano quando sono disponibili. Usa solo fatti sostenuti dal materiale della fonte selezionata. Se la fonte è un articolo di una testata, attribuisci le informazioni alla testata e le dichiarazioni all'organizzazione citata; non presentare il resoconto come documento primario o verifica indipendente. Distingui fatti confermati, accuse, previsioni e opinioni.
 - Spiega la tecnologia rilevante e le conseguenze documentate per le persone, le istituzioni o gli equilibri di potere digitale. Collega la notizia a hacking, geopolitica digitale o AI solo quando la fonte sostiene il collegamento.
 - Riporta limiti e incertezze rilevanti indicati dalla fonte. Non inventare contesto, cause, numeri, citazioni, reazioni o fonti secondarie.
 - Evita sensazionalismo e linguaggio promozionale. Non presentare le dichiarazioni di aziende o autorità come fatti verificati in modo indipendente.
 - Distingui la data originale della fonte dalla data editoriale. URL, editore e data della fonte nel front matter provengono dal feed selezionato, non dal testo generato.
-- Usa titolo e sintesi descrittivi, paragrafi brevi e almeno due sezioni informative `##`. Non aggiungere link esterni nel corpo: la fonte primaria è indicata nel front matter.
+- Usa titolo e sintesi descrittivi, paragrafi brevi e almeno due sezioni informative `##`. Non aggiungere link esterni nel corpo: la fonte selezionata è indicata nel front matter.
 
 ## Components
 
@@ -68,7 +68,7 @@ GitHub Pages deploys the static build when changes reach `main`. The RSS page is
 
 ## Manual AI draft MVP
 
-The manual draft workflow reads the official feeds configured in `editorial_engine/feeds.json`, checks recent items against existing article source URLs and titles, and asks OpenRouter to select one story from up to 12 candidates, with at most two from the same publisher. The feed list combines investigative technology reporting, cybersecurity, digital rights and geopolitics with primary institutional sources. The workflow then writes one Italian Markdown draft. The source publisher, URL and original publication date come from the feed; the engine does not let the model invent them.
+The manual draft workflow reads the official feeds configured in `editorial_engine/feeds.json`, checks recent items against existing article source URLs and titles, and asks OpenRouter to select one story from up to 12 candidates, with at most two from the same publisher. The feed list combines investigative technology reporting, cybersecurity, digital rights and geopolitics with primary institutional sources. After writing, a separate review call checks the draft against the rules above and the selected source text. If the review cannot confirm compliance, generation stops without writing a file. The source publisher, URL and original publication date come from the feed; the engine does not let the model invent them.
 
 To run locally, set `OPENROUTER_API_KEY` and either set `OPENROUTER_MODEL` or pass a model ID explicitly:
 

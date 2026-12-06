@@ -6,7 +6,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .model import select_candidate, write_article
+from .model import review_article, select_candidate, write_article
 from .publisher import choose_output_path, render_article, validate_draft
 from .sources import (
     fetch_feed_candidates,
@@ -51,7 +51,8 @@ def generate_draft(output_directory: Path, model: str) -> Path:
     selected_index = select_candidate(candidates, api_key, model)
     candidate = candidates[selected_index]
     article_fields = write_article(candidate, api_key, model)
-    draft = validate_draft(article_fields)
+    reviewed_fields = review_article(candidate, article_fields, api_key, model)
+    draft = validate_draft(reviewed_fields)
 
     existing_articles = read_existing_articles(output_directory)
     if find_duplicate(draft.title, candidate.url, existing_articles):
@@ -64,7 +65,7 @@ def generate_draft(output_directory: Path, model: str) -> Path:
         output.write(markdown)
     _write_github_output(output_path)
     print(f"Draft created: {output_path}")
-    print(f"Primary source: {candidate.url}")
+    print(f"Source: {candidate.url}")
     return output_path
 
 

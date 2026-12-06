@@ -7,7 +7,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
 
-from editorial_engine.model import _chat_json, _parse_model_content, load_editorial_rules, write_article
+from editorial_engine.model import (
+    _chat_json,
+    _parse_model_content,
+    load_editorial_rules,
+    review_article,
+    write_article,
+)
 from editorial_engine.__main__ import ROOT, generate_draft, main
 from editorial_engine.publisher import (
     choose_output_path,
@@ -266,8 +272,41 @@ class ArticleValidationTests(unittest.TestCase):
         writer_prompt = chat_json.call_args.args[2]
         self.assertIn("non imitare la voce riconoscibile di altre testate", rules)
         self.assertIn(rules, writer_prompt)
-        self.assertIn("Attribuisci dichiarazioni e affermazioni", writer_prompt)
+        self.assertIn("Se la fonte è un articolo di una testata", writer_prompt)
         self.assertIn("Collega la notizia a hacking, geopolitica digitale o AI solo quando", writer_prompt)
+
+    def test_editorial_review_applies_rules_and_returns_the_reviewed_article(self) -> None:
+        response = {"compliant": True, "issues": [], "article": self.payload}
+        with patch("editorial_engine.model._chat_json", return_value=response) as chat_json:
+            reviewed = review_article(
+                self.candidate,
+                self.payload,
+                "test-key",
+                "nvidia/nemotron-3.5-super-vl:free",
+            )
+
+        review_prompt = chat_json.call_args.args[2]
+        review_input = json.loads(chat_json.call_args.args[3])
+        self.assertEqual(reviewed, self.payload)
+        self.assertIn(load_editorial_rules(), review_prompt)
+        self.assertIn("frase per frase", review_prompt)
+        self.assertEqual(review_input["source_material"]["url"], self.candidate.url)
+        self.assertEqual(review_input["draft"], self.payload)
+
+    def test_editorial_review_rejects_a_draft_it_cannot_make_compliant(self) -> None:
+        response = {
+            "compliant": False,
+            "issues": ["Una frase non è supportata dalla fonte."],
+            "article": self.payload,
+        }
+        with patch("editorial_engine.model._chat_json", return_value=response):
+            with self.assertRaisesRegex(RuntimeError, "Editorial review rejected"):
+                review_article(
+                    self.candidate,
+                    self.payload,
+                    "test-key",
+                    "nvidia/nemotron-3.5-super-vl:free",
+                )
 
     def test_pipeline_writes_one_markdown_draft_without_calling_the_live_model(self) -> None:
         with TemporaryDirectory() as temporary_directory:
@@ -281,6 +320,7 @@ class ArticleValidationTests(unittest.TestCase):
                 ),
                 patch("editorial_engine.__main__.select_candidate", return_value=0),
                 patch("editorial_engine.__main__.write_article", return_value=self.payload),
+                patch("editorial_engine.__main__.review_article", return_value=self.payload),
             ):
                 output_path = generate_draft(output_directory, "nvidia/nemotron-3.5-super-vl:free")
 
@@ -289,6 +329,28 @@ class ArticleValidationTests(unittest.TestCase):
             self.assertIn('publisher: "EDPB"', generated)
             self.assertIn('url: "https://www.edpb.europa.eu/news/guidance"', generated)
             self.assertIn("## La misura", generated)
+
+    def test_pipeline_does_not_write_a_draft_rejected_by_editorial_review(self) -> None:
+        with TemporaryDirectory() as temporary_directory:
+            output_directory = Path(temporary_directory) / "articles"
+            with (
+                patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-key"}, clear=True),
+                patch("editorial_engine.__main__.load_feeds", return_value=[FEED]),
+                patch(
+                    "editorial_engine.__main__.fetch_feed_candidates",
+                    return_value=([self.candidate], []),
+                ),
+                patch("editorial_engine.__main__.select_candidate", return_value=0),
+                patch("editorial_engine.__main__.write_article", return_value=self.payload),
+                patch(
+                    "editorial_engine.__main__.review_article",
+                    side_effect=RuntimeError("Editorial review rejected the draft"),
+                ),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "Editorial review rejected"):
+                    generate_draft(output_directory, "nvidia/nemotron-3.5-super-vl:free")
+
+            self.assertFalse(output_directory.exists())
 
     def test_cli_uses_model_identifier_supplied_by_the_workflow_environment(self) -> None:
         model = "nvidia/nemotron-3.5-super-vl:free"
