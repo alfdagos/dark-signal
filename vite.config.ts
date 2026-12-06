@@ -1,14 +1,10 @@
-// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
-// or the app will break with duplicate plugins:
-//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
-//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
-//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
-// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
-// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
-// hosting already compresses at the edge.
-// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import react from "@vitejs/plugin-react";
+import { nitro } from "nitro/vite";
 import { resolve } from "node:path";
+import { defineConfig } from "vite";
+import tsconfigPaths from "vite-tsconfig-paths";
 import { categories } from "./src/data/categories";
 import { createMarkdownArticlesPlugin, getMarkdownArticleSlugs } from "./scripts/markdown-articles";
 
@@ -16,25 +12,41 @@ const articlesDirectory = resolve(process.cwd(), "content/articles");
 const publicDirectory = resolve(process.cwd(), "public");
 
 export default defineConfig({
-  vite: {
-    base: process.env["VITE_BASE_PATH"] ?? "/",
-    plugins: [createMarkdownArticlesPlugin(articlesDirectory, publicDirectory)],
+  base: process.env["VITE_BASE_PATH"] ?? "/",
+  resolve: {
+    alias: { "@": resolve(process.cwd(), "src") },
+    dedupe: [
+      "react",
+      "react-dom",
+      "react/jsx-runtime",
+      "react/jsx-dev-runtime",
+      "@tanstack/react-query",
+    ],
   },
-  tanstackStart: {
-    prerender: { enabled: true, autoStaticPathsDiscovery: false },
-    pages: [
-      "/",
-      "/about",
-      "/editorial-policy",
-      "/sources",
-      "/archive",
-      "/privacy",
-      "/rss",
-      ...categories.map(({ slug }) => `/category/${slug}`),
-      ...getMarkdownArticleSlugs(articlesDirectory).map((slug) => `/articles/${slug}`),
-    ].map((path) => ({ path })),
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
-  },
+  plugins: [
+    tailwindcss(),
+    tsconfigPaths({ projects: ["./tsconfig.json"] }),
+    ...tanstackStart({
+      importProtection: {
+        behavior: "error",
+        client: { files: ["**/server/**"], specifiers: ["server-only"] },
+      },
+      prerender: { enabled: true, autoStaticPathsDiscovery: false },
+      pages: [
+        "/",
+        "/about",
+        "/editorial-policy",
+        "/sources",
+        "/archive",
+        "/privacy",
+        "/rss",
+        ...categories.map(({ slug }) => `/category/${slug}`),
+        ...getMarkdownArticleSlugs(articlesDirectory).map((slug) => `/articles/${slug}`),
+      ].map((path) => ({ path })),
+      server: { entry: "server" },
+    }),
+    nitro({ preset: "node-server" }),
+    react(),
+    createMarkdownArticlesPlugin(articlesDirectory, publicDirectory),
+  ],
 });
