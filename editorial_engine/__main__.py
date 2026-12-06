@@ -1,0 +1,97 @@
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .model import DEFAULT_MODEL, select_candidate, write_article
+from .publisher import choose_output_path, render_article, validate_draft
+from .sources import (
+    fetch_feed_candidates,
+    find_duplicate,
+    load_feeds,
+    read_existing_articles,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _write_github_output(output_path: Path) -> None:
+    github_output = os.environ.get("GITHUB_OUTPUT")
+    if not github_output:
+        return
+    try:
+        relative_path = output_path.resolve().relative_to(ROOT).as_posix()
+    except ValueError as error:
+        raise RuntimeError("The workflow draft must be created inside the repository.") from error
+    with Path(github_output).open("a", encoding="utf-8", newline="\n") as output:
+        output.write(f"article_path={relative_path}\n")
+
+
+def generate_draft(output_directory: Path, model: str) -> Path:
+    api_key = os.environ.get("OPENROUTER_API_KEY", "")
+    if not api_key.strip():
+        raise RuntimeError("Set the OPENROUTER_API_KEY environment variable before generating a draft.")
+
+    feeds = load_feeds(ROOT / "editorial_engine" / "feeds.json")
+    now = datetime.now(timezone.utc)
+    candidates, warnings = fetch_feed_candidates(
+        feeds,
+        ROOT / "content" / "articles",
+        now,
+    )
+    for warning in warnings:
+        print(f"Warning: {warning}", file=sys.stderr)
+    if not candidates:
+        raise RuntimeError("No accessible, recent, non-duplicate stories were found in the configured feeds.")
+
+    selected_index = select_candidate(candidates, api_key, model)
+    candidate = candidates[selected_index]
+    article_fields = write_article(candidate, api_key, model)
+    draft = validate_draft(article_fields)
+
+    existing_articles = read_existing_articles(output_directory)
+    if find_duplicate(draft.title, candidate.url, existing_articles):
+        raise RuntimeError("The generated article duplicates an existing article; no file was written.")
+
+    output_directory.mkdir(parents=True, exist_ok=True)
+    output_path = choose_output_path(draft.title, candidate.source_date, output_directory)
+    markdown = render_article(draft, candidate, datetime.now(timezone.utc))
+    with output_path.open("x", encoding="utf-8", newline="\n") as output:
+        output.write(markdown)
+    _write_github_output(output_path)
+    print(f"Draft created: {output_path}")
+    print(f"Primary source: {candidate.url}")
+    return output_path
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Generate one manually reviewed DARK SIGNAL article draft.")
+    parser.add_argument(
+        "--output-dir",
+        default="content/articles",
+        help="Directory for the generated Markdown draft (default: content/articles).",
+    )
+    parser.add_argument(
+        "--model",
+        default=os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL),
+        help="OpenRouter model identifier (default: OPENROUTER_MODEL or %(default)s).",
+    )
+    args = parser.parse_args()
+    output_directory = Path(args.output_dir)
+    if not output_directory.is_absolute():
+        output_directory = ROOT / output_directory
+
+    try:
+        generate_draft(output_directory, args.model)
+    except (OSError, RuntimeError, ValueError) as error:
+        print(f"Editorial draft generation failed: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,70 @@
+{
+  "feeds": [
+    {
+      "name": "404 Media",
+      "publisher": "404 Media",
+      "domain": "404media.co",
+      "url": "https://www.404media.co/rss/"
+    },
+    {
+      "name": "The Record by Recorded Future News",
+      "publisher": "The Record",
+      "domain": "therecord.media",
+      "url": "https://therecord.media/feed/"
+    },
+    {
+      "name": "BleepingComputer",
+      "publisher": "BleepingComputer",
+      "domain": "bleepingcomputer.com",
+      "url": "https://www.bleepingcomputer.com/feed/"
+    },
+    {
+      "name": "Krebs on Security",
+      "publisher": "Krebs on Security",
+      "domain": "krebsonsecurity.com",
+      "url": "https://krebsonsecurity.com/feed/"
+    },
+    {
+      "name": "The Citizen Lab",
+      "publisher": "Citizen Lab",
+      "domain": "citizenlab.ca",
+      "url": "https://citizenlab.ca/feed/"
+    },
+    {
+      "name": "Rest of World",
+      "publisher": "Rest of World",
+      "domain": "restofworld.org",
+      "url": "https://restofworld.org/feed/"
+    },
+    {
+      "name": "The Markup",
+      "publisher": "The Markup",
+      "domain": "themarkup.org",
+      "url": "https://themarkup.org/feeds/rss.xml"
+    },
+    {
+      "name": "European Data Protection Board",
+      "publisher": "EDPB",
+      "domain": "edpb.europa.eu",
+      "url": "https://www.edpb.europa.eu/rss.xml_en"
+    },
+    {
+      "name": "Commission nationale de l'informatique et des libertés",
+      "publisher": "CNIL",
+      "domain": "cnil.fr",
+      "url": "https://www.cnil.fr/fr/rss.xml"
+    },
+    {
+      "name": "European Union Agency for Cybersecurity",
+      "publisher": "ENISA",
+      "domain": "enisa.europa.eu",
+      "url": "https://www.enisa.europa.eu/taxonomy/term/547/feed"
+    },
+    {
+      "name": "European Commission — Digital Strategy",
+      "publisher": "Commissione europea",
+      "domain": "digital-strategy.ec.europa.eu",
+      "url": "https://digital-strategy.ec.europa.eu/en/rss.xml"
+    }
+  ]
+}

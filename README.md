@@ -23,3 +23,5 @@ npm run build
 Add articles as Markdown files in `content/articles/`. The filename becomes the article slug. See [EDITORIAL.md](EDITORIAL.md) for the front matter contract and source requirements.
 
 GitHub Actions deploys the static site to GitHub Pages when changes are pushed to `main`.
+
+The manual AI article-draft workflow and its OpenRouter secret setup are documented in [EDITORIAL.md](EDITORIAL.md).

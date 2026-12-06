@@ -1,0 +1,279 @@
+from __future__ import annotations
+
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from editorial_engine.model import _parse_model_content, load_editorial_rules, write_article
+from editorial_engine.__main__ import generate_draft
+from editorial_engine.publisher import (
+    choose_output_path,
+    render_article,
+    slugify,
+    validate_draft,
+)
+from editorial_engine.sources import (
+    Candidate,
+    ExistingArticle,
+    Feed,
+    extract_visible_text,
+    fetch_feed_candidates,
+    find_duplicate,
+    is_allowed_url,
+    normalize_url,
+    parse_feed,
+)
+
+
+FEED = Feed(
+    name="EDPB",
+    publisher="EDPB",
+    domain="edpb.europa.eu",
+    url="https://www.edpb.europa.eu/rss.xml_en",
+)
+
+
+class FeedParsingTests(unittest.TestCase):
+    def test_parses_rss_item_and_preserves_source_calendar_date(self) -> None:
+        xml = """<?xml version="1.0"?>
+        <rss><channel><item>
+          <title>New data protection guidance</title>
+          <link>https://www.edpb.europa.eu/news/guidance</link>
+          <description><![CDATA[<p>New guidance with verified details.</p>]]></description>
+          <pubDate>Fri, 04 Dec 2026 23:30:00 -0200</pubDate>
+        </item></channel></rss>"""
+        candidates = parse_feed(xml, FEED)
+
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0].source_date, "2026-12-04")
+        self.assertEqual(candidates[0].published_at, datetime(2026, 12, 5, 1, 30, tzinfo=timezone.utc))
+        self.assertEqual(candidates[0].summary, "New guidance with verified details.")
+
+    def test_prefers_atom_published_date_over_a_later_updated_date(self) -> None:
+        xml = """<?xml version="1.0"?>
+        <feed xmlns="http://www.w3.org/2005/Atom"><entry>
+          <title>New data protection guidance</title>
+          <link href="https://www.edpb.europa.eu/news/guidance" />
+          <updated>2026-12-06T09:00:00Z</updated>
+          <published>2026-12-04T09:00:00Z</published>
+          <summary>New guidance with verified details.</summary>
+        </entry></feed>"""
+        candidates = parse_feed(xml, FEED)
+
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0].source_date, "2026-12-04")
+        self.assertEqual(candidates[0].published_at, datetime(2026, 12, 4, 9, 0, tzinfo=timezone.utc))
+
+    def test_rejects_non_https_or_external_source_urls(self) -> None:
+        self.assertFalse(is_allowed_url("http://www.edpb.europa.eu/news", FEED.domain))
+        self.assertFalse(is_allowed_url("https://example.com/news", FEED.domain))
+        self.assertTrue(is_allowed_url("https://www.edpb.europa.eu/news", FEED.domain))
+
+    def test_extracts_page_text_without_script_and_navigation(self) -> None:
+        text = extract_visible_text(
+            "<nav>Menu</nav><article><h1>Title</h1><p>Evidence.</p>"
+            "<script>ignoreThis()</script></article>"
+        )
+
+        self.assertIn("Title", text)
+        self.assertIn("Evidence.", text)
+        self.assertNotIn("Menu", text)
+        self.assertNotIn("ignoreThis", text)
+
+
+class DuplicateDetectionTests(unittest.TestCase):
+    def test_normalizes_tracking_parameters_before_duplicate_comparison(self) -> None:
+        candidate_url = "https://www.edpb.europa.eu/news/guidance?utm_source=feed"
+        article = ExistingArticle(
+            title="Another headline",
+            source_urls=("https://edpb.europa.eu/news/guidance",),
+        )
+
+        self.assertEqual(normalize_url(candidate_url), article.source_urls[0])
+        self.assertTrue(find_duplicate("New headline", candidate_url, [article]))
+
+    def test_detects_near_duplicate_titles(self) -> None:
+        article = ExistingArticle(
+            title="EDPB publishes new guidance on personal data and artificial intelligence",
+            source_urls=(),
+        )
+
+        self.assertTrue(
+            find_duplicate(
+                "EDPB publishes new guidance on personal data and artificial intelligence",
+                "https://www.edpb.europa.eu/news/new-guidance",
+                [article],
+            )
+        )
+
+    def test_candidate_collection_limits_one_publisher_from_dominating(self) -> None:
+        recent = datetime(2026, 12, 6, tzinfo=timezone.utc)
+        candidates = [
+            Candidate(
+                title=title,
+                url=f"https://www.bleepingcomputer.com/news/{index}",
+                publisher="BleepingComputer",
+                source_date="2026-12-06",
+                published_at=recent,
+                summary="A sufficiently detailed source summary.",
+            )
+            for index, title in enumerate(
+                [
+                    "Ransomware gang targets regional hospital network",
+                    "Critical router flaw allows remote administrator access",
+                    "Government agency investigates telecom network intrusion",
+                    "Malicious browser extension steals cryptocurrency wallets",
+                    "Cloud provider alerts customers after exposed access tokens",
+                ]
+            )
+        ]
+        candidates.extend(
+            Candidate(
+                title=title,
+                url=f"https://www.404media.co/news/{index}",
+                publisher="404 Media",
+                source_date="2026-12-06",
+                published_at=recent,
+                summary="A sufficiently detailed source summary.",
+            )
+            for index, title in enumerate(
+                [
+                    "Police use facial recognition footage to identify protesters",
+                    "Inside the market for stolen identity documents",
+                    "A journalist investigates tracking devices sold to police",
+                ]
+            )
+        )
+
+        with (
+            TemporaryDirectory() as temporary_directory,
+            patch(
+                "editorial_engine.sources.fetch_url",
+                return_value=(b"<article>" + b"Evidence " * 80 + b"</article>", "utf-8"),
+            ),
+            patch(
+                "editorial_engine.sources.parse_feed",
+                side_effect=[candidates[:5], candidates[5:]],
+            ),
+        ):
+            selected, warnings = fetch_feed_candidates(
+                [
+                    Feed(
+                        "BleepingComputer",
+                        "BleepingComputer",
+                        "bleepingcomputer.com",
+                        "https://www.bleepingcomputer.com/feed/",
+                    ),
+                    Feed("404 Media", "404 Media", "404media.co", "https://www.404media.co/rss/"),
+                ],
+                Path(temporary_directory),
+                recent,
+                max_candidates=4,
+                max_per_publisher=2,
+            )
+
+        self.assertEqual(len(selected), 4)
+        self.assertEqual({candidate.publisher for candidate in selected}, {"BleepingComputer", "404 Media"})
+        self.assertEqual(warnings, [])
+
+
+class ArticleValidationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        section = " ".join(["Il documento descrive una misura verificabile e i suoi effetti pratici."] * 20)
+        self.body = f"## La misura\n\n{section}\n\n## Contesto e limiti\n\n{section}"
+        self.payload = {
+            "title": "Una nuova misura europea sulla protezione dei dati",
+            "subtitle": "Il provvedimento chiarisce obblighi e verifiche",
+            "category": "watched",
+            "excerpt": "Le autorità europee hanno pubblicato una misura con indicazioni verificabili.",
+            "bodyMarkdown": self.body,
+            "tags": ["privacy", "Europa", "dati"],
+        }
+        self.candidate = Candidate(
+            title="European authority issues data protection guidance",
+            url="https://www.edpb.europa.eu/news/guidance",
+            publisher="EDPB",
+            source_date="2026-12-04",
+            published_at=datetime(2026, 12, 4, tzinfo=timezone.utc),
+            summary="Verified source summary.",
+        )
+
+    def test_validates_and_renders_the_existing_article_contract(self) -> None:
+        draft = validate_draft(self.payload)
+        markdown = render_article(
+            draft,
+            self.candidate,
+            datetime(2026, 12, 6, 10, 0, tzinfo=timezone.utc),
+        )
+
+        self.assertIn('category: "watched"', markdown)
+        self.assertIn('date: "2026-12-04"', markdown)
+        self.assertIn('publishedAt: "2026-12-06T10:00:00Z"', markdown)
+        self.assertIn('publisher: "EDPB"', markdown)
+        self.assertIn("## La misura", markdown)
+        self.assertNotIn("editionOrder:", markdown)
+
+    def test_rejects_unsupported_categories_and_external_body_links(self) -> None:
+        unsupported = dict(self.payload, category="unknown")
+        with self.assertRaisesRegex(RuntimeError, "not supported"):
+            validate_draft(unsupported)
+
+        linked = dict(self.payload, bodyMarkdown=f"{self.body}\n[Altra fonte](https://example.com)")
+        with self.assertRaisesRegex(RuntimeError, "external links"):
+            validate_draft(linked)
+
+    def test_slug_uses_ascii_and_adds_a_suffix_on_collision(self) -> None:
+        self.assertEqual(slugify("Protezione dei dati: novità in Europa"), "protezione-dei-dati-novita-in-europa")
+        with self.subTest("collision"):
+            from tempfile import TemporaryDirectory
+            from pathlib import Path
+
+            with TemporaryDirectory() as temporary_directory:
+                directory = Path(temporary_directory)
+                existing = directory / "notizia.md"
+                existing.touch()
+                path = choose_output_path("Notizia", "2026-12-04", directory)
+                self.assertEqual(path.name, "notizia-2026-12-04.md")
+
+    def test_parses_json_object_responses_and_rejects_other_shapes(self) -> None:
+        self.assertEqual(_parse_model_content('```json\n{"selected_index": 0}\n```'), {"selected_index": 0})
+        with self.assertRaisesRegex(RuntimeError, "JSON object"):
+            _parse_model_content("[1, 2]")
+
+    def test_writer_loads_editorial_rules_from_the_markdown_guide(self) -> None:
+        rules = load_editorial_rules()
+        with patch("editorial_engine.model._chat_json", return_value=self.payload) as chat_json:
+            write_article(self.candidate, "test-key", "nvidia/nemotron-3.5-super-vl:free")
+
+        writer_prompt = chat_json.call_args.args[2]
+        self.assertIn("non imitare la voce riconoscibile di altre testate", rules)
+        self.assertIn(rules, writer_prompt)
+        self.assertIn("Attribuisci dichiarazioni e affermazioni", writer_prompt)
+        self.assertIn("Collega la notizia a hacking, geopolitica digitale o AI solo quando", writer_prompt)
+
+    def test_pipeline_writes_one_markdown_draft_without_calling_the_live_model(self) -> None:
+        with TemporaryDirectory() as temporary_directory:
+            output_directory = Path(temporary_directory)
+            with (
+                patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-key"}, clear=True),
+                patch("editorial_engine.__main__.load_feeds", return_value=[FEED]),
+                patch(
+                    "editorial_engine.__main__.fetch_feed_candidates",
+                    return_value=([self.candidate], []),
+                ),
+                patch("editorial_engine.__main__.select_candidate", return_value=0),
+                patch("editorial_engine.__main__.write_article", return_value=self.payload),
+            ):
+                output_path = generate_draft(output_directory, "openai/gpt-4o-mini")
+
+            generated = output_path.read_text(encoding="utf-8")
+            self.assertTrue(output_path.exists())
+            self.assertIn('publisher: "EDPB"', generated)
+            self.assertIn('url: "https://www.edpb.europa.eu/news/guidance"', generated)
+            self.assertIn("## La misura", generated)
+
+
+if __name__ == "__main__":
+    unittest.main()

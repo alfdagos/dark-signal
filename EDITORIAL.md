@@ -34,6 +34,19 @@ All article content lives in `content/articles/`. `src/data/articles.ts` provide
 
 `src/data/information.ts` contains the publication information pages. Every article source includes its URL, publisher and original publication date. Images remain local assets under `public/assets/`.
 
+## Regole editoriali per le bozze generate
+
+Queste regole guidano la scrittura dopo la selezione della fonte. Il generatore carica questa sezione per ogni bozza.
+
+- Scrivi un articolo originale in italiano chiaro e misurato: non copiare il testo della fonte e non imitare la voce riconoscibile di altre testate.
+- Apri spiegando che cosa è successo; indica attori, data e contesto quando la fonte li documenta.
+- Usa solo fatti sostenuti dalla fonte primaria selezionata. Attribuisci dichiarazioni e affermazioni a chi le ha formulate; distingui fatti confermati, accuse, previsioni e opinioni.
+- Spiega la tecnologia rilevante e le conseguenze documentate per le persone, le istituzioni o gli equilibri di potere digitale. Collega la notizia a hacking, geopolitica digitale o AI solo quando la fonte sostiene il collegamento.
+- Riporta limiti e incertezze rilevanti indicati dalla fonte. Non inventare contesto, cause, numeri, citazioni, reazioni o fonti secondarie.
+- Evita sensazionalismo e linguaggio promozionale. Non presentare le dichiarazioni di aziende o autorità come fatti verificati in modo indipendente.
+- Distingui la data originale della fonte dalla data editoriale. URL, editore e data della fonte nel front matter provengono dal feed selezionato, non dal testo generato.
+- Usa titolo e sintesi descrittivi, paragrafi brevi e almeno due sezioni informative `##`. Non aggiungere link esterni nel corpo: la fonte primaria è indicata nel front matter.
+
 ## Components
 
 - `Header` manages desktop/mobile navigation and an accessible, keyboard-dismissable search dialog. Search runs locally on bundled articles.
@@ -52,3 +65,17 @@ All article content lives in `content/articles/`. `src/data/articles.ts` provide
 Vite explicitly prerenders the information pages and category archives, and discovers article detail paths from `content/articles/*.md` during each build. Adding an article file is sufficient to include its detail page in the static output. No account, database or external search service is needed.
 
 GitHub Pages deploys the static build when changes reach `main`. The RSS page is deliberately a placeholder; no feed is claimed to exist.
+
+## Manual AI draft MVP
+
+The manual draft workflow reads the official feeds configured in `editorial_engine/feeds.json`, checks recent items against existing article source URLs and titles, and asks OpenRouter to select one story from up to 12 candidates, with at most two from the same publisher. The feed list combines investigative technology reporting, cybersecurity, digital rights and geopolitics with primary institutional sources. The workflow then writes one Italian Markdown draft. The source publisher, URL and original publication date come from the feed; the engine does not let the model invent them.
+
+To run locally, set `OPENROUTER_API_KEY` in the environment and run:
+
+```sh
+python -m editorial_engine
+```
+
+The draft is written to `content/articles/`. Review its facts and wording before committing it. The workflow at `.github/workflows/editorial-draft.yml` can also be started manually from GitHub Actions; add `OPENROUTER_API_KEY` as a repository Actions secret first. It validates the draft with the existing site tests and production build, then uploads it as an artifact. It has read-only repository permissions and does not commit or publish the draft.
+
+This MVP detects duplicates against published Markdown articles. It has no scheduled run, persistent memory of rejected candidates, or automatic publishing.

@@ -1,0 +1,53 @@
+name: Generate editorial draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: OpenRouter model identifier
+        required: false
+        default: nvidia/nemotron-3.5-super-vl:free
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editorial-draft
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    env:
+      OPENROUTER_MODEL: ${{ inputs.model }}
+      VITE_BASE_PATH: /dark-signal/
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install site dependencies
+        run: bun install --frozen-lockfile
+      - name: Test editorial engine
+        run: python -m unittest discover -s editorial_engine/tests -v
+      - name: Test publication
+        run: bun run test
+      - name: Generate one article draft
+        id: generate
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python -m editorial_engine
+      - name: Validate article and build site
+        run: bun run build
+      - name: Upload draft
+        uses: actions/upload-artifact@v4
+        with:
+          name: dark-signal-editorial-draft-${{ github.run_number }}
+          path: ${{ steps.generate.outputs.article_path }}
+          if-no-files-found: error
+          retention-days: 7
