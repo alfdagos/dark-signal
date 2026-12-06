@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
 
 from editorial_engine.model import _chat_json, _parse_model_content, load_editorial_rules, write_article
-from editorial_engine.__main__ import generate_draft
+from editorial_engine.__main__ import ROOT, generate_draft, main
 from editorial_engine.publisher import (
     choose_output_path,
     render_article,
@@ -282,13 +282,25 @@ class ArticleValidationTests(unittest.TestCase):
                 patch("editorial_engine.__main__.select_candidate", return_value=0),
                 patch("editorial_engine.__main__.write_article", return_value=self.payload),
             ):
-                output_path = generate_draft(output_directory, "openai/gpt-4o-mini")
+                output_path = generate_draft(output_directory, "nvidia/nemotron-3.5-super-vl:free")
 
             generated = output_path.read_text(encoding="utf-8")
             self.assertTrue(output_path.exists())
             self.assertIn('publisher: "EDPB"', generated)
             self.assertIn('url: "https://www.edpb.europa.eu/news/guidance"', generated)
             self.assertIn("## La misura", generated)
+
+    def test_cli_uses_model_identifier_supplied_by_the_workflow_environment(self) -> None:
+        model = "nvidia/nemotron-3.5-super-vl:free"
+        with (
+            patch.dict("os.environ", {"OPENROUTER_MODEL": model}, clear=True),
+            patch("sys.argv", ["editorial_engine"]),
+            patch("editorial_engine.__main__.generate_draft") as generate,
+        ):
+            exit_code = main()
+
+        self.assertEqual(exit_code, 0)
+        generate.assert_called_once_with(ROOT / "content" / "articles", model)
 
 
 if __name__ == "__main__":

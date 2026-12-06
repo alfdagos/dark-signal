@@ -6,7 +6,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .model import DEFAULT_MODEL, select_candidate, write_article
+from .model import select_candidate, write_article
 from .publisher import choose_output_path, render_article, validate_draft
 from .sources import (
     fetch_feed_candidates,
@@ -77,10 +77,13 @@ def main() -> int:
     )
     parser.add_argument(
         "--model",
-        default=os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL),
-        help="OpenRouter model identifier (default: OPENROUTER_MODEL or %(default)s).",
+        default=os.environ.get("OPENROUTER_MODEL"),
+        help="OpenRouter model identifier (defaults to OPENROUTER_MODEL).",
     )
     args = parser.parse_args()
+    if not args.model:
+        parser.error("Set OPENROUTER_MODEL or pass --model; the GitHub Action supplies this value.")
+
     output_directory = Path(args.output_dir)
     if not output_directory.is_absolute():
         output_directory = ROOT / output_directory

@@ -70,11 +70,13 @@ GitHub Pages deploys the static build when changes reach `main`. The RSS page is
 
 The manual draft workflow reads the official feeds configured in `editorial_engine/feeds.json`, checks recent items against existing article source URLs and titles, and asks OpenRouter to select one story from up to 12 candidates, with at most two from the same publisher. The feed list combines investigative technology reporting, cybersecurity, digital rights and geopolitics with primary institutional sources. The workflow then writes one Italian Markdown draft. The source publisher, URL and original publication date come from the feed; the engine does not let the model invent them.
 
-To run locally, set `OPENROUTER_API_KEY` in the environment and run:
+To run locally, set `OPENROUTER_API_KEY` and either set `OPENROUTER_MODEL` or pass a model ID explicitly:
 
 ```sh
-python -m editorial_engine
+python -m editorial_engine --model nvidia/nemotron-3.5-super-vl:free
 ```
+
+The GitHub Action reads its model ID from the workflow input and passes it as `OPENROUTER_MODEL`; the engine has no hard-coded provider default.
 
 The draft is written to `content/articles/`. Review its facts and wording before committing it. The workflow at `.github/workflows/editorial-draft.yml` can also be started manually from GitHub Actions; add `OPENROUTER_API_KEY` as a repository Actions secret first. It validates the draft with the existing site tests and production build, then uploads it as an artifact. It has read-only repository permissions and does not commit or publish the draft.
 
