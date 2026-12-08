@@ -285,8 +285,8 @@ class ArticleValidationTests(unittest.TestCase):
         self.assertEqual(result, {"ok": True})
         self.assertEqual(urlopen.call_count, 2)
         requests = [json.loads(call.args[0].data) for call in urlopen.call_args_list]
-        self.assertEqual(requests[0]["max_tokens"], 3_000)
-        self.assertEqual(requests[1]["max_tokens"], 6_000)
+        self.assertEqual(requests[0]["max_tokens"], 12_000)
+        self.assertEqual(requests[1]["max_tokens"], 24_000)
         self.assertIn("complete valid JSON object", requests[1]["messages"][0]["content"])
 
     def test_chat_retries_invalid_json_even_when_response_was_not_truncated(self) -> None:
@@ -310,7 +310,7 @@ class ArticleValidationTests(unittest.TestCase):
         self.assertEqual(result, {"ok": True})
         self.assertEqual(urlopen.call_count, 2)
         retry_request = json.loads(urlopen.call_args.args[0].data)
-        self.assertEqual(retry_request["max_tokens"], 3_000)
+        self.assertEqual(retry_request["max_tokens"], 12_000)
         self.assertIn("complete valid JSON object", retry_request["messages"][0]["content"])
 
     def test_writer_loads_editorial_rules_from_the_markdown_guide(self) -> None:
