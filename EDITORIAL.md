@@ -39,6 +39,14 @@ All article content lives in `content/articles/`. `src/data/articles.ts` provide
 Queste regole guidano la scrittura dopo la selezione della fonte. Il generatore carica questa sezione per ogni bozza.
 
 - Scrivi un articolo originale in italiano chiaro e misurato: non copiare il testo della fonte e non imitare la voce riconoscibile di altre testate.
++
++### Priorità editoriale DARK SIGNAL
++
++- A parità di qualità delle fonti, privilegia notizie riguardanti hacking, cybersecurity, operazioni APT, spyware, vulnerabilità, data breach, sorveglianza, infrastrutture critiche, cloud, telecomunicazioni, semiconduttori, AI governance e sicurezza nazionale.
++- Privilegia storie che mostrano rapporti di potere, concentrazione del controllo tecnologico, lock-in, gatekeeper, antitrust, lobbying, conflitti regolatori, dipendenze strategiche e interessi economici o geopolitici documentati.
++- Dai precedenza a documenti ufficiali, atti regolatori, decisioni di autorità pubbliche, rapporti investigativi, audit, sanzioni, procedimenti e divulgazioni tecniche verificabili.
++- Riduci la priorità di annunci di prodotto, partnership commerciali, eventi, conferenze, finanziamenti, campagne marketing e comunicazioni aziendali prive di impatto pubblico documentato.
++- Quando più fonti sono idonee, preferisci quella che evidenzia meglio conseguenze concrete per sicurezza, libertà digitali, privacy, concorrenza, sovranità tecnologica o equilibri geopolitici.
 - Apri spiegando che cosa è successo; indica attori, data e contesto quando la fonte li documenta.
 - Dai priorità a documenti e dichiarazioni di prima mano quando sono disponibili. Usa solo fatti sostenuti dal materiale della fonte selezionata. Se la fonte è un articolo di una testata, attribuisci le informazioni alla testata e le dichiarazioni all'organizzazione citata; non presentare il resoconto come documento primario o verifica indipendente. Distingui fatti confermati, accuse, previsioni e opinioni.
 - Spiega la tecnologia rilevante e le conseguenze documentate per le persone, le istituzioni o gli equilibri di potere digitale. Collega la notizia a hacking, geopolitica digitale o AI solo quando la fonte sostiene il collegamento.
