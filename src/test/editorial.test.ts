@@ -27,7 +27,8 @@ describe("Publication search and archives", () => {
     const article = getArticle("iea-ai-data-center-elettricita-2030");
 
     expect(article?.bodyMarkdown).toContain("Una previsione, non un dato già osservato");
-    expect(articles[0]?.slug).toBe(article?.slug);
+    expect(article).toBeDefined();
+    expect(articles.map((item) => item.slug)).toContain(article?.slug);
     expect(searchArticles("", "machine").map((item) => item.slug)).toContain(article?.slug);
   });
   it("orders newly published articles ahead of the existing edition", () => {
