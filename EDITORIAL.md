@@ -42,8 +42,13 @@ Queste regole guidano la scrittura dopo la selezione della fonte. Il generatore 
 - Apri spiegando che cosa è successo; indica attori, data e contesto quando la fonte li documenta.
 - Dai priorità a documenti e dichiarazioni di prima mano quando sono disponibili. Usa solo fatti sostenuti dal materiale della fonte selezionata. Se la fonte è un articolo di una testata, attribuisci le informazioni alla testata e le dichiarazioni all'organizzazione citata; non presentare il resoconto come documento primario o verifica indipendente. Distingui fatti confermati, accuse, previsioni e opinioni.
 - Spiega la tecnologia rilevante e le conseguenze documentate per le persone, le istituzioni o gli equilibri di potere digitale. Collega la notizia a hacking, geopolitica digitale o AI solo quando la fonte sostiene il collegamento.
+- Quando una decisione normativa o istituzionale viene presentata come fatto principale, spiega in una o due frasi che cosa comporta concretamente per lettori, aziende, enti pubblici o utenti finali.
 - Riporta limiti e incertezze rilevanti indicati dalla fonte. Non inventare contesto, cause, numeri, citazioni, reazioni o fonti secondarie.
+- Inserisci sempre almeno un paragrafo che descriva ciò che la fonte non chiarisce, non quantifica o non documenta.
+- Evita formulazioni burocratiche o da comunicato stampa come "la decisione conferma tale valutazione", "le decisioni odierne" o frasi equivalenti. Preferisci spiegazioni descrittive e orientate alle conseguenze pratiche.
 - Evita sensazionalismo e linguaggio promozionale. Non presentare le dichiarazioni di aziende o autorità come fatti verificati in modo indipendente.
+- I titoli devono essere descrittivi ma informativi: privilegia l'impatto concreto della notizia rispetto alla semplice ripetizione del titolo della fonte.
+- I tag devono includere, quando supportati dalla fonte, sia il tema tecnologico sia il tema istituzionale o regolatorio rilevante.
 - Distingui la data originale della fonte dalla data editoriale. URL, editore e data della fonte nel front matter provengono dal feed selezionato, non dal testo generato.
 - Usa titolo e sintesi descrittivi, paragrafi brevi e almeno due sezioni informative `##`. Non aggiungere link esterni nel corpo: la fonte selezionata è indicata nel front matter.
 
