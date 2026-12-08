@@ -239,10 +239,10 @@ class ArticleValidationTests(unittest.TestCase):
 
             with TemporaryDirectory() as temporary_directory:
                 directory = Path(temporary_directory)
-                existing = directory / "notizia.md"
+                existing = directory / "20261204_notizia.md"
                 existing.touch()
                 path = choose_output_path("Notizia", "2026-12-04", directory)
-                self.assertEqual(path.name, "notizia-2026-12-04.md")
+                self.assertEqual(path.name, "20261204_notizia-2.md")
 
     def test_parses_json_object_responses_and_rejects_other_shapes(self) -> None:
         self.assertEqual(_parse_model_content('```json\n{"selected_index": 0}\n```'), {"selected_index": 0})
