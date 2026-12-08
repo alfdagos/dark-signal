@@ -37,12 +37,6 @@
       "url": "https://hackread.com/feed/"
     },
     {
-      "name": "SecurityWeek",
-      "publisher": "SecurityWeek",
-      "domain": "securityweek.com",
-      "url": "https://feeds.feedburner.com/securityweek"
-    },
-    {
       "name": "Cybernews",
       "publisher": "Cybernews",
       "domain": "cybernews.com",
