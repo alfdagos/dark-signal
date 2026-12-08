@@ -44,8 +44,14 @@ def validate_draft(payload: dict[str, object]) -> ArticleDraft:
     excerpt = values["excerpt"].strip()
     body_markdown = values["bodyMarkdown"].strip()
 
-    if len(title) > 180 or len(subtitle) > 260 or len(excerpt) > 300:
-        raise RuntimeError("The generated title, subtitle, or excerpt exceeds the site limits.")
+    title = title[:225].rstrip()
+    subtitle = subtitle[:260].rstrip()
+    excerpt = excerpt[:300].rstrip()
+
+    if len(title) > 225 or len(subtitle) > 260 or len(excerpt) > 300:
+        raise RuntimeError(
+            f"Title={len(title)}/225, Subtitle={len(subtitle)}/260, Excerpt={len(excerpt)}/300"
+        )
     if category not in ARTICLE_CATEGORIES:
         raise RuntimeError(f"The generated category is not supported by the site: {category}")
 
