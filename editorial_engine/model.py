@@ -124,6 +124,11 @@ def _chat_json(api_key: str, model: str, system_prompt: str, user_prompt: str) -
         finish_reason = choice.get("finish_reason")
         message = choice.get("message")
         content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, (str, list)):
+            print(
+                json.dumps(response_data, ensure_ascii=False, indent=2)[:5000],
+                file=sys.stderr,
+            )
         try:
             result = _parse_model_content(content)
         except _InvalidModelJSONError as error:
