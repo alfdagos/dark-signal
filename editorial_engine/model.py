@@ -13,8 +13,8 @@ OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 EDITORIAL_GUIDE = Path(__file__).resolve().parents[1] / "EDITORIAL.md"
 EDITORIAL_RULES_HEADING = "## Regole editoriali per le bozze generate"
 JSON_RETRY_LIMIT = 1
-INITIAL_MAX_TOKENS = 3_000
-TRUNCATED_MAX_TOKENS = 6_000
+INITIAL_MAX_TOKENS = 12_000
+TRUNCATED_MAX_TOKENS = 24_000
 CATEGORY_DESCRIPTIONS = {
     "breach": "sicurezza informatica, vulnerabilità e criminalità digitale",
     "machine": "intelligenza artificiale, algoritmi e automazione",
