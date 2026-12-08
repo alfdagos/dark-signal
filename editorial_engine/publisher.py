@@ -86,15 +86,15 @@ def slugify(title: str) -> str:
 
 def choose_output_path(title: str, source_date: str, output_directory: Path) -> Path:
     base_slug = slugify(title)
-    candidate = output_directory / f"{base_slug}.md"
+    date_prefix = date.fromisoformat(source_date).strftime("%Y%m%d")
+
+    candidate = output_directory / f"{date_prefix}_{base_slug}.md"
     if not candidate.exists():
         return candidate
 
-    date_suffix = date.fromisoformat(source_date).isoformat()
-    candidate = output_directory / f"{base_slug}-{date_suffix}.md"
     suffix = 2
     while candidate.exists():
-        candidate = output_directory / f"{base_slug}-{date_suffix}-{suffix}.md"
+        candidate = output_directory / f"{date_prefix}_{base_slug}-{suffix}.md"
         suffix += 1
     return candidate
 
