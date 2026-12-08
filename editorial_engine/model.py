@@ -123,11 +123,21 @@ def _chat_json(api_key: str, model: str, system_prompt: str, user_prompt: str) -
         choice = choices[0]
         finish_reason = choice.get("finish_reason")
         message = choice.get("message")
-        content = message.get("content") if isinstance(message, dict) else None
+
+        if not isinstance(message, dict):
+            raise RuntimeError(
+                "OpenRouter response message is not an object.\n"
+                f"choice={json.dumps(choice, ensure_ascii=False)[:5000]}"
+            )
+
+        content = message.get("content")
+
         if not isinstance(content, (str, list)):
-            print(
-                json.dumps(response_data, ensure_ascii=False, indent=2)[:5000],
-                file=sys.stderr,
+            raise RuntimeError(
+                "OpenRouter response without text content.\n"
+                f"finish_reason={finish_reason}\n"
+                f"message={json.dumps(message, ensure_ascii=False)[:3000]}\n"
+                f"response={json.dumps(response_data, ensure_ascii=False)[:5000]}"
             )
         try:
             result = _parse_model_content(content)
