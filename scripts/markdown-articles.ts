@@ -9,6 +9,8 @@ import type { Article } from "../src/data/articles";
 const virtualModuleId = "virtual:dark-signal-markdown-articles";
 const resolvedVirtualModuleId = `\0${virtualModuleId}`;
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const articleFilePattern =
+  /^(?:\d{8}(?:_\d{4})?_)?([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const dateTimePattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
@@ -80,18 +82,36 @@ const articleMetadataSchema = z
     }
   });
 
+function getArticleFilenameMap(directory: string) {
+  const files = new Map<string, string>();
+
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith(".md")) continue;
+
+    const filename = entry.name.slice(0, -3);
+    const match = articleFilePattern.exec(filename);
+
+    if (!match) {
+      throw new Error(
+        `Invalid Markdown article filename "${filename}.md". Expected slug.md or YYYYMMDD_slug.md.`,
+      );
+    }
+
+    files.set(match[1], entry.name);
+  }
+
+  return files;
+}
+
 export function getMarkdownArticleSlugs(directory: string) {
   if (!existsSync(directory)) return [];
 
-  const slugs = readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
-    .map((entry) => entry.name.slice(0, -3))
-    .sort();
+  const slugs = [...getArticleFilenameMap(directory).keys()].sort();
   const seen = new Set<string>();
 
   for (const slug of slugs) {
     if (!slugPattern.test(slug)) {
-      throw new Error(`Invalid Markdown article filename "${slug}.md". Use a lowercase slug.`);
+      throw new Error(`Invalid Markdown article slug "${slug}".`);
     }
     if (seen.has(slug.toLowerCase())) {
       throw new Error(`Duplicate Markdown article slug "${slug}".`);
@@ -169,8 +189,16 @@ export function createMarkdownArticlesPlugin(
     load(id) {
       if (id !== resolvedVirtualModuleId) return null;
 
+      const articleFiles = getArticleFilenameMap(articlesDirectory);
+
       const articles = getMarkdownArticleSlugs(articlesDirectory).map((slug) => {
-        const file = join(articlesDirectory, `${slug}.md`);
+        const articleFile = articleFiles.get(slug);
+
+        if (!articleFile) {
+          throw new Error(`Unable to locate Markdown file for article slug "${slug}".`);
+        }
+
+        const file = join(articlesDirectory, articleFile);
         this.addWatchFile(file);
         return parseMarkdownArticle(readFileSync(file, "utf8"), slug, publicDirectory);
       });
