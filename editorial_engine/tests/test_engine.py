@@ -35,6 +35,7 @@ from editorial_engine.sources import (
     read_existing_articles,
 )
 
+TEST_MODEL_ID = "test/provider-model:free"
 
 FEED = Feed(
     name="EDPB",
@@ -388,7 +389,7 @@ class ArticleValidationTests(unittest.TestCase):
         response.read.return_value = (
             b'{"choices":[{"message":{"content":"{\\"ok\\":true}"}}]}'
         )
-        model = "nvidia/nemotron-3.5-super-vl:free"
+        model = TEST_MODEL_ID
 
         with patch("editorial_engine.model.urlopen", return_value=response) as urlopen:
             result = _chat_json("test-key", model, "system", "user")
@@ -413,7 +414,7 @@ class ArticleValidationTests(unittest.TestCase):
                 response_with_content('{"ok":true}', "stop"),
             ],
         ) as urlopen:
-            result = _chat_json("test-key", "nvidia/nemotron-3.5-super-vl:free", "system", "user")
+            result = _chat_json("test-key", TEST_MODEL_ID, "system", "user")
 
         self.assertEqual(result, {"ok": True})
         self.assertEqual(urlopen.call_count, 2)
@@ -438,7 +439,7 @@ class ArticleValidationTests(unittest.TestCase):
                 response_with_content('{"ok":true}'),
             ],
         ) as urlopen:
-            result = _chat_json("test-key", "nvidia/nemotron-3.5-super-vl:free", "system", "user")
+            result = _chat_json("test-key", TEST_MODEL_ID, "system", "user")
 
         self.assertEqual(result, {"ok": True})
         self.assertEqual(urlopen.call_count, 2)
@@ -449,7 +450,7 @@ class ArticleValidationTests(unittest.TestCase):
     def test_writer_loads_editorial_rules_from_the_markdown_guide(self) -> None:
         rules = load_editorial_rules()
         with patch("editorial_engine.model._chat_json", return_value=self.payload) as chat_json:
-            write_article(self.candidate, "test-key", "nvidia/nemotron-3.5-super-vl:free")
+            write_article(self.candidate, "test-key", TEST_MODEL_ID)
 
         writer_prompt = chat_json.call_args.args[2]
         self.assertIn("non imitare la voce riconoscibile di altre testate", rules)
@@ -464,7 +465,7 @@ class ArticleValidationTests(unittest.TestCase):
                 self.candidate,
                 self.payload,
                 "test-key",
-                "nvidia/nemotron-3.5-super-vl:free",
+                TEST_MODEL_ID,
             )
 
         review_prompt = chat_json.call_args.args[2]
@@ -487,7 +488,7 @@ class ArticleValidationTests(unittest.TestCase):
                     self.candidate,
                     self.payload,
                     "test-key",
-                    "nvidia/nemotron-3.5-super-vl:free",
+                    TEST_MODEL_ID,
                 )
 
     def test_pipeline_writes_one_markdown_draft_without_calling_the_live_model(self) -> None:
@@ -504,7 +505,7 @@ class ArticleValidationTests(unittest.TestCase):
                 patch("editorial_engine.__main__.write_article", return_value=self.payload),
                 patch("editorial_engine.__main__.review_article", return_value=self.payload),
             ):
-                output_path = generate_draft(output_directory, "nvidia/nemotron-3.5-super-vl:free")
+                output_path = generate_draft(output_directory, TEST_MODEL_ID)
 
             generated = output_path.read_text(encoding="utf-8")
             self.assertTrue(output_path.exists())
@@ -537,7 +538,7 @@ class ArticleValidationTests(unittest.TestCase):
                 ) as write_article_mock,
                 patch("editorial_engine.__main__.review_article", return_value=self.payload),
             ):
-                output_path = generate_draft(output_directory, "nvidia/nemotron-3.5-super-vl:free")
+                output_path = generate_draft(output_directory, TEST_MODEL_ID)
             generated = output_path.read_text(encoding="utf-8")
 
         self.assertEqual(write_article_mock.call_count, 2)
@@ -561,12 +562,12 @@ class ArticleValidationTests(unittest.TestCase):
                 ),
             ):
                 with self.assertRaisesRegex(RuntimeError, "Editorial review rejected"):
-                    generate_draft(output_directory, "nvidia/nemotron-3.5-super-vl:free")
+                    generate_draft(output_directory, TEST_MODEL_ID)
 
             self.assertFalse(output_directory.exists())
 
     def test_cli_uses_model_identifier_supplied_by_the_workflow_environment(self) -> None:
-        model = "nvidia/nemotron-3.5-super-vl:free"
+        model = TEST_MODEL_ID
         with (
             patch.dict("os.environ", {"OPENROUTER_MODEL": model}, clear=True),
             patch("sys.argv", ["editorial_engine"]),

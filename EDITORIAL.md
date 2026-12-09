@@ -79,18 +79,18 @@ Vite explicitly prerenders the information pages and category archives, and disc
 
 GitHub Pages deploys the static build when changes reach `main`. The RSS page is deliberately a placeholder; no feed is claimed to exist.
 
-## Manual AI draft MVP
+## AI draft workflow
 
-The manual draft workflow reads the official feeds configured in `editorial_engine/feeds.json`, checks recent items against existing article source URLs and titles, and asks OpenRouter to select one story from up to 12 candidates, with at most two from the same publisher. The feed list combines investigative technology reporting, cybersecurity, digital rights and geopolitics with primary institutional sources. After writing, a separate review call checks the draft against the rules above and the selected source text. If the review cannot confirm compliance, generation stops without writing a file. The source publisher, URL and original publication date come from the feed; the engine does not let the model invent them.
+The editorial automation reads the official feeds configured in `editorial_engine/feeds.json`, checks recent items against existing article source URLs and titles, and asks OpenRouter to select one story from up to 12 candidates, with at most two from the same publisher. The feed list combines investigative technology reporting, cybersecurity, digital rights and geopolitics with primary institutional sources. After writing, a separate review call checks the draft against the rules above and the selected source text. If the review cannot confirm compliance, generation stops without writing a file. The source publisher, URL and original publication date come from the feed; the engine does not let the model invent them.
 
-To run locally, set `OPENROUTER_API_KEY` and either set `OPENROUTER_MODEL` or pass a model ID explicitly:
+To run locally, set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` in the environment, then run:
 
 ```sh
-python -m editorial_engine --model nvidia/nemotron-3.5-super-vl:free
+python -m editorial_engine
 ```
 
-The GitHub Action reads its model ID from the workflow input and passes it as `OPENROUTER_MODEL`; the engine has no hard-coded provider default.
+For GitHub Actions, set the repository variable `OPENROUTER_MODEL` under **Settings → Secrets and variables → Actions → Variables**. Set it to the desired OpenRouter model ID in `provider/model[:variant]` format. Set `OPENROUTER_API_KEY` separately under **Secrets** on the same settings page. The workflow validates both values before installing dependencies or contacting the provider. No production model ID is hard-coded in the repository.
 
-The draft is written to `content/articles/`. Review its facts and wording before committing it. The workflow at `.github/workflows/editorial-draft.yml` can also be started manually from GitHub Actions; add `OPENROUTER_API_KEY` as a repository Actions secret first. It validates the draft with the existing site tests and production build, then uploads it as an artifact. It has read-only repository permissions and does not commit or publish the draft.
+The workflow at `.github/workflows/editorial.yml` runs daily at 05:23 Europe/Rome and can also be started manually from GitHub Actions. It validates the draft with the existing site tests and production build, commits it to the branch used for the run, and uploads it as an artifact. A push to `main` triggers `.github/workflows/deploy.yml`, which builds and deploys the site to GitHub Pages; generated articles are therefore published automatically when the scheduled workflow succeeds.
 
-This MVP detects duplicates against published Markdown articles. It has no scheduled run, persistent memory of rejected candidates, or automatic publishing.
+This workflow detects duplicates against published Markdown articles. It has no persistent memory of rejected candidates.

@@ -2,14 +2,9 @@ name: Generate editorial draft
 
 on:
   schedule:
-    - cron: "23 4 * * *"
+    - cron: "23 5 * * *"
+      timezone: "Europe/Rome"
   workflow_dispatch:
-    inputs:
-      model:
-        description: OpenRouter model identifier
-        required: false
-        default: nvidia/nemotron-3.5-super-vl:free
-        type: string
 
 permissions:
   contents: write
@@ -22,11 +17,27 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     env:
-      OPENROUTER_MODEL: ${{ inputs.model }}
+      OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
       VITE_BASE_PATH: /dark-signal/
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate OpenRouter settings
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          if [[ -z "$OPENROUTER_MODEL" ]]; then
+            echo "::error::Set the repository Actions variable OPENROUTER_MODEL."
+            exit 1
+          fi
+          if [[ ! "$OPENROUTER_MODEL" =~ ^[A-Za-z0-9._/-]+(:[A-Za-z0-9._-]+)?$ ]]; then
+            echo "::error::OPENROUTER_MODEL must use the provider/model[:variant] format."
+            exit 1
+          fi
+          if [[ -z "$OPENROUTER_API_KEY" ]]; then
+            echo "::error::Set the repository Actions secret OPENROUTER_API_KEY."
+            exit 1
+          fi
       - name: Install Bun
         uses: oven-sh/setup-bun@v2
       - name: Set up Python
