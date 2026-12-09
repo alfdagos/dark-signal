@@ -29,8 +29,10 @@ from editorial_engine.sources import (
     fetch_feed_candidates,
     find_duplicate,
     is_allowed_url,
+    load_feeds,
     normalize_url,
     parse_feed,
+    read_existing_articles,
 )
 
 
@@ -43,6 +45,33 @@ FEED = Feed(
 
 
 class FeedParsingTests(unittest.TestCase):
+    def test_skips_invalid_feed_configuration_entry_and_keeps_valid_feeds(self) -> None:
+        with TemporaryDirectory() as temporary_directory:
+            path = Path(temporary_directory) / "feeds.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "feeds": [
+                            {"name": "Incomplete"},
+                            {
+                                "name": FEED.name,
+                                "publisher": FEED.publisher,
+                                "domain": FEED.domain,
+                                "url": FEED.url,
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            warnings: list[str] = []
+
+            feeds = load_feeds(path, warnings)
+
+        self.assertEqual(feeds, [FEED])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("Feed entry 1", warnings[0])
+
     def test_parses_rss_item_and_preserves_source_calendar_date(self) -> None:
         xml = """<?xml version="1.0"?>
         <rss><channel><item>
@@ -184,6 +213,107 @@ class DuplicateDetectionTests(unittest.TestCase):
         self.assertEqual(len(selected), 4)
         self.assertEqual({candidate.publisher for candidate in selected}, {"BleepingComputer", "404 Media"})
         self.assertEqual(warnings, [])
+
+    def test_skips_feed_with_unsupported_charset_and_continues_to_next_feed(self) -> None:
+        recent = datetime(2026, 12, 6, 10, tzinfo=timezone.utc)
+        feed_xml = b"""<rss><channel><item>
+          <title>A distinct technology investigation</title>
+          <link>https://example.org/news/investigation</link>
+          <description>A verified source summary.</description>
+          <pubDate>2026-12-06T09:00:00Z</pubDate>
+        </item></channel></rss>"""
+        source_page = b"<article>" + b"Verified evidence " * 30 + b"</article>"
+
+        with (
+            TemporaryDirectory() as temporary_directory,
+            patch(
+                "editorial_engine.sources.fetch_url",
+                side_effect=[
+                    (b"<rss/>", "unsupported-charset"),
+                    (feed_xml, "utf-8"),
+                    (source_page, "utf-8"),
+                ],
+            ),
+        ):
+            selected, warnings = fetch_feed_candidates(
+                [
+                    Feed("Broken feed", "Broken feed", "broken.example", "https://broken.example/feed"),
+                    Feed("Working feed", "Working publisher", "example.org", "https://example.org/feed"),
+                ],
+                Path(temporary_directory),
+                recent,
+            )
+
+        self.assertEqual([candidate.publisher for candidate in selected], ["Working publisher"])
+        self.assertTrue(any("unsupported-charset" in warning for warning in warnings))
+
+    def test_skips_article_with_unsupported_charset_and_continues_to_next_article(self) -> None:
+        recent = datetime(2026, 12, 6, 10, tzinfo=timezone.utc)
+        first_feed = b"""<rss><channel><item>
+          <title>First distinct technology investigation</title>
+          <link>https://one.example/news/investigation</link>
+          <description>First verified source summary.</description>
+          <pubDate>2026-12-06T09:00:00Z</pubDate>
+        </item></channel></rss>"""
+        second_feed = b"""<rss><channel><item>
+          <title>Second distinct technology investigation</title>
+          <link>https://two.example/news/investigation</link>
+          <description>Second verified source summary.</description>
+          <pubDate>2026-12-06T09:00:00Z</pubDate>
+        </item></channel></rss>"""
+        source_page = b"<article>" + b"Verified evidence " * 30 + b"</article>"
+
+        with (
+            TemporaryDirectory() as temporary_directory,
+            patch(
+                "editorial_engine.sources.fetch_url",
+                side_effect=[
+                    (first_feed, "utf-8"),
+                    (second_feed, "utf-8"),
+                    (b"<article>Unreadable charset</article>", "unsupported-charset"),
+                    (source_page, "utf-8"),
+                ],
+            ),
+        ):
+            selected, warnings = fetch_feed_candidates(
+                [
+                    Feed("First feed", "First publisher", "one.example", "https://one.example/feed"),
+                    Feed("Second feed", "Second publisher", "two.example", "https://two.example/feed"),
+                ],
+                Path(temporary_directory),
+                recent,
+            )
+
+        self.assertEqual([candidate.publisher for candidate in selected], ["Second publisher"])
+        self.assertTrue(any("Could not read article" in warning for warning in warnings))
+
+    def test_skips_unreadable_existing_article_and_reads_the_rest(self) -> None:
+        with TemporaryDirectory() as temporary_directory:
+            directory = Path(temporary_directory)
+            unreadable = directory / "unreadable.md"
+            invalid_encoding = directory / "invalid-encoding.md"
+            readable = directory / "readable.md"
+            unreadable.touch()
+            invalid_encoding.write_bytes(b"\xff")
+            readable.write_text(
+                'title: "Readable article"\nsources:\n  - url: "https://example.org/story"\n',
+                encoding="utf-8",
+            )
+            original_read_text = Path.read_text
+
+            def read_text(path: Path, *args: object, **kwargs: object) -> str:
+                if path.name == "unreadable.md":
+                    raise OSError("simulated read failure")
+                return original_read_text(path, *args, **kwargs)
+
+            warnings: list[str] = []
+            with patch.object(Path, "read_text", autospec=True, side_effect=read_text):
+                articles = read_existing_articles(directory, warnings)
+
+        self.assertEqual([article.title for article in articles], ["Readable article"])
+        self.assertEqual(len(warnings), 2)
+        self.assertTrue(any("unreadable.md" in warning for warning in warnings))
+        self.assertTrue(any("invalid-encoding.md" in warning for warning in warnings))
 
 
 class ArticleValidationTests(unittest.TestCase):
@@ -381,6 +511,37 @@ class ArticleValidationTests(unittest.TestCase):
             self.assertIn('publisher: "EDPB"', generated)
             self.assertIn('url: "https://www.edpb.europa.eu/news/guidance"', generated)
             self.assertIn("## La misura", generated)
+
+    def test_pipeline_tries_another_story_when_the_selected_article_fails(self) -> None:
+        fallback_candidate = Candidate(
+            title="Another verified technology investigation",
+            url="https://www.edpb.europa.eu/news/another-story",
+            publisher="EDPB",
+            source_date=self.candidate.source_date,
+            published_at=self.candidate.published_at,
+            summary="Another verified source summary.",
+        )
+        with TemporaryDirectory() as temporary_directory:
+            output_directory = Path(temporary_directory)
+            with (
+                patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-key"}, clear=True),
+                patch("editorial_engine.__main__.load_feeds", return_value=[FEED]),
+                patch(
+                    "editorial_engine.__main__.fetch_feed_candidates",
+                    return_value=([self.candidate, fallback_candidate], []),
+                ),
+                patch("editorial_engine.__main__.select_candidate", return_value=0),
+                patch(
+                    "editorial_engine.__main__.write_article",
+                    side_effect=[RuntimeError("Could not read the selected article"), self.payload],
+                ) as write_article_mock,
+                patch("editorial_engine.__main__.review_article", return_value=self.payload),
+            ):
+                output_path = generate_draft(output_directory, "nvidia/nemotron-3.5-super-vl:free")
+            generated = output_path.read_text(encoding="utf-8")
+
+        self.assertEqual(write_article_mock.call_count, 2)
+        self.assertIn(f"url: {json.dumps(fallback_candidate.url)}", generated)
 
     def test_pipeline_does_not_write_a_draft_rejected_by_editorial_review(self) -> None:
         with TemporaryDirectory() as temporary_directory:

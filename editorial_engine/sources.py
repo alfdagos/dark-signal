@@ -46,7 +46,7 @@ class ExistingArticle:
     source_urls: tuple[str, ...]
 
 
-def load_feeds(path: Path) -> list[Feed]:
+def load_feeds(path: Path, warnings: list[str]) -> list[Feed]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
@@ -58,20 +58,31 @@ def load_feeds(path: Path) -> list[Feed]:
 
     feeds: list[Feed] = []
     for index, raw_feed in enumerate(raw_feeds):
-        if not isinstance(raw_feed, dict):
-            raise RuntimeError(f"Feed entry {index + 1} must be an object.")
-        values = (raw_feed.get("name"), raw_feed.get("publisher"), raw_feed.get("domain"), raw_feed.get("url"))
-        if not all(isinstance(value, str) and value.strip() for value in values):
-            raise RuntimeError(f"Feed entry {index + 1} requires name, publisher, domain, and url.")
-        feed = Feed(
-            name=raw_feed["name"].strip(),
-            publisher=raw_feed["publisher"].strip(),
-            domain=raw_feed["domain"].strip().lower(),
-            url=raw_feed["url"].strip(),
-        )
-        if not is_allowed_url(feed.url, feed.domain):
-            raise RuntimeError(f"Feed URL must use HTTPS and belong to {feed.domain}: {feed.url}")
+        try:
+            if not isinstance(raw_feed, dict):
+                raise RuntimeError(f"Feed entry {index + 1} must be an object.")
+            values = (
+                raw_feed.get("name"),
+                raw_feed.get("publisher"),
+                raw_feed.get("domain"),
+                raw_feed.get("url"),
+            )
+            if not all(isinstance(value, str) and value.strip() for value in values):
+                raise RuntimeError(f"Feed entry {index + 1} requires name, publisher, domain, and url.")
+            feed = Feed(
+                name=raw_feed["name"].strip(),
+                publisher=raw_feed["publisher"].strip(),
+                domain=raw_feed["domain"].strip().lower(),
+                url=raw_feed["url"].strip(),
+            )
+            if not is_allowed_url(feed.url, feed.domain):
+                raise RuntimeError(f"Feed URL must use HTTPS and belong to {feed.domain}: {feed.url}")
+        except (RuntimeError, ValueError) as error:
+            warnings.append(str(error))
+            continue
         feeds.append(feed)
+    if not feeds:
+        raise RuntimeError(f"Feed configuration at {path} does not contain any valid feeds.")
     return feeds
 
 
@@ -255,7 +266,7 @@ def fetch_feed_candidates(
     max_per_publisher: int = 2,
 ) -> tuple[list[Candidate], list[str]]:
     warnings: list[str] = []
-    existing = read_existing_articles(article_directory)
+    existing = read_existing_articles(article_directory, warnings)
     cutoff = now.astimezone(timezone.utc) - timedelta(days=lookback_days)
     candidates: list[Candidate] = []
 
@@ -263,8 +274,8 @@ def fetch_feed_candidates(
         try:
             body, charset = fetch_url(feed.url, feed.domain, MAX_FEED_BYTES)
             candidates.extend(parse_feed(body.decode(charset, errors="replace"), feed, warnings))
-        except RuntimeError as error:
-            warnings.append(str(error))
+        except (RuntimeError, LookupError, OSError) as error:
+            warnings.append(f"Could not read feed {feed.name}: {error}")
 
     unique_candidates: list[Candidate] = []
     publisher_counts: dict[str, int] = {}
@@ -290,11 +301,11 @@ def fetch_feed_candidates(
             continue
         try:
             body, charset = fetch_url(candidate.url, feed.domain, MAX_PAGE_BYTES)
-        except RuntimeError as error:
-            warnings.append(str(error))
+            page_text = extract_visible_text(body.decode(charset, errors="replace"))[:MAX_SOURCE_CHARS]
+        except (RuntimeError, LookupError, OSError) as error:
+            warnings.append(f"Could not read article from {feed.name} ({candidate.url}): {error}")
             continue
 
-        page_text = extract_visible_text(body.decode(charset, errors="replace"))[:MAX_SOURCE_CHARS]
         if len(page_text) < 250 and len(candidate.summary) < 250:
             warnings.append(f"Source page did not provide enough readable text: {candidate.url}")
             continue
@@ -305,31 +316,43 @@ def fetch_feed_candidates(
     return with_source_text, warnings
 
 
-def read_existing_articles(directory: Path) -> list[ExistingArticle]:
+def read_existing_articles(
+    directory: Path,
+    warnings: list[str],
+) -> list[ExistingArticle]:
     if not directory.exists():
         return []
     articles: list[ExistingArticle] = []
     title_pattern = re.compile(r'^title:\s*(?:"((?:\\.|[^"])*)"|\'(.*)\'|(.*))\s*$', re.MULTILINE)
     url_pattern = re.compile(r"^\s*url:\s*[\"']?(https://[^\"'\s]+)", re.MULTILINE)
-    for path in directory.glob("*.md"):
-        text = path.read_text(encoding="utf-8")
-        title_match = title_pattern.search(text)
-        if not title_match:
-            continue
-        double_quoted_title = title_match.group(1)
-        if double_quoted_title is not None:
+    try:
+        paths = directory.glob("*.md")
+        for path in paths:
             try:
-                title_value = json.loads(f'"{double_quoted_title}"')
-            except json.JSONDecodeError as error:
-                raise RuntimeError(f"Cannot parse the title in existing article {path}: {error}") from error
-        else:
-            title_value = (title_match.group(2) or title_match.group(3) or "").strip()
-        articles.append(
-            ExistingArticle(
-                title=title_value,
-                source_urls=tuple(normalize_url(match.group(1).rstrip(",")) for match in url_pattern.finditer(text)),
+                text = path.read_text(encoding="utf-8")
+                title_match = title_pattern.search(text)
+                if not title_match:
+                    continue
+                double_quoted_title = title_match.group(1)
+                if double_quoted_title is not None:
+                    title_value = json.loads(f'"{double_quoted_title}"')
+                else:
+                    title_value = (title_match.group(2) or title_match.group(3) or "").strip()
+            except (OSError, UnicodeError, json.JSONDecodeError) as error:
+                warnings.append(f"Could not read existing article {path}: {error}")
+                continue
+            articles.append(
+                ExistingArticle(
+                    title=title_value,
+                    source_urls=tuple(
+                        normalize_url(match.group(1).rstrip(","))
+                        for match in url_pattern.finditer(text)
+                    ),
+                )
             )
-        )
+    except OSError as error:
+        warnings.append(f"Could not list existing articles in {directory}: {error}")
+        return articles
     return articles
 
 

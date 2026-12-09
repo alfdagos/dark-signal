@@ -36,27 +36,50 @@ def generate_draft(output_directory: Path, model: str) -> Path:
     if not api_key.strip():
         raise RuntimeError("Set the OPENROUTER_API_KEY environment variable before generating a draft.")
 
-    feeds = load_feeds(ROOT / "editorial_engine" / "feeds.json")
+    feed_warnings: list[str] = []
+    feeds = load_feeds(ROOT / "editorial_engine" / "feeds.json", feed_warnings)
     now = datetime.now(timezone.utc)
     candidates, warnings = fetch_feed_candidates(
         feeds,
         ROOT / "content" / "articles",
         now,
     )
-    for warning in warnings:
+    for warning in (*feed_warnings, *warnings):
         print(f"Warning: {warning}", file=sys.stderr)
     if not candidates:
         raise RuntimeError("No accessible, recent, non-duplicate stories were found in the configured feeds.")
 
     selected_index = select_candidate(candidates, api_key, model)
-    candidate = candidates[selected_index]
-    article_fields = write_article(candidate, api_key, model)
-    reviewed_fields = review_article(candidate, article_fields, api_key, model)
-    draft = validate_draft(reviewed_fields)
+    warning_count = len(warnings)
+    existing_articles = read_existing_articles(output_directory, warnings)
+    for warning in warnings[warning_count:]:
+        print(f"Warning: {warning}", file=sys.stderr)
 
-    existing_articles = read_existing_articles(output_directory)
-    if find_duplicate(draft.title, candidate.url, existing_articles):
-        raise RuntimeError("The generated article duplicates an existing article; no file was written.")
+    candidate_indices = [selected_index, *(index for index in range(len(candidates)) if index != selected_index)]
+    draft = None
+    candidate = candidates[selected_index]
+    candidate_failures: list[str] = []
+    for candidate_index in candidate_indices:
+        candidate = candidates[candidate_index]
+        draft = None
+        try:
+            article_fields = write_article(candidate, api_key, model)
+            reviewed_fields = review_article(candidate, article_fields, api_key, model)
+            draft = validate_draft(reviewed_fields)
+            if find_duplicate(draft.title, candidate.url, existing_articles):
+                raise RuntimeError("The generated article duplicates an existing article.")
+        except RuntimeError as error:
+            candidate_failures.append(f"{candidate.publisher}: {error}")
+            print(
+                f"Warning: Skipping article from {candidate.publisher} ({candidate.url}): {error}",
+                file=sys.stderr,
+            )
+            continue
+        break
+
+    if draft is None:
+        details = "; ".join(candidate_failures)
+        raise RuntimeError(f"Could not generate an acceptable draft from any eligible source story: {details}")
 
     output_directory.mkdir(parents=True, exist_ok=True)
     output_path = choose_output_path(draft.title, candidate.source_date, output_directory)
