@@ -227,6 +227,9 @@ class ArticleValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "not supported"):
             validate_draft(unsupported)
 
+        vulnerability_category = dict(self.payload, category="vulnerabilità")
+        self.assertEqual(validate_draft(vulnerability_category).category, "breach")
+
         linked = dict(self.payload, bodyMarkdown=f"{self.body}\n[Altra fonte](https://example.com)")
         with self.assertRaisesRegex(RuntimeError, "external links"):
             validate_draft(linked)

@@ -19,6 +19,7 @@ ARTICLE_ASSETS = {
     "underground": ("assets/hardware.jpg", "Immagine illustrativa di circuiti e componenti di un server"),
 }
 ARTICLE_CATEGORIES = tuple(ARTICLE_ASSETS)
+CATEGORY_ALIASES = {"vulnerabilità": "breach"}
 _EXTERNAL_LINK_PATTERN = re.compile(r"\]\(https?://", re.IGNORECASE)
 
 
@@ -41,6 +42,7 @@ def validate_draft(payload: dict[str, object]) -> ArticleDraft:
     title = values["title"].strip()
     subtitle = values["subtitle"].strip()
     category = values["category"].strip()
+    category = CATEGORY_ALIASES.get(category.casefold(), category)
     excerpt = values["excerpt"].strip()
     body_markdown = values["bodyMarkdown"].strip()
 
