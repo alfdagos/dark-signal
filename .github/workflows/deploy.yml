@@ -6,7 +6,7 @@ on:
       - main
   workflow_run:
     workflows:
-      - Generate editorial draft
+      - Editorial automation
     types:
       - completed
   workflow_dispatch:

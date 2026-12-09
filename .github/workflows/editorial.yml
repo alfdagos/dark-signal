@@ -1,4 +1,4 @@
-name: Generate editorial draft
+name: Editorial automation
 
 on:
   schedule:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: editorial-draft
+  group: editorial-automation
   cancel-in-progress: false
 
 jobs:
@@ -50,7 +50,7 @@ jobs:
         run: python -m unittest discover -s editorial_engine/tests -v
       - name: Test publication
         run: bun run test
-      - name: Generate one article draft
+      - name: Generate article
         id: generate
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -68,10 +68,10 @@ jobs:
       - name: Push generated article
         run: git push origin HEAD:${{ github.ref_name }}
 
-      - name: Upload draft
+      - name: Upload generated article
         uses: actions/upload-artifact@v4
         with:
-          name: dark-signal-editorial-draft-${{ github.run_number }}
+          name: dark-signal-editorial-${{ github.run_number }}
           path: ${{ steps.generate.outputs.article_path }}
           if-no-files-found: error
           retention-days: 7

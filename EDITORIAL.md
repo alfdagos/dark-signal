@@ -79,9 +79,9 @@ Vite explicitly prerenders the information pages and category archives, and disc
 
 GitHub Pages deploys the static build when changes reach `main`. The RSS page is deliberately a placeholder; no feed is claimed to exist.
 
-## AI draft workflow
+## Editorial automation
 
-The editorial automation reads the official feeds configured in `editorial_engine/feeds.json`, checks recent items against existing article source URLs and titles, and asks OpenRouter to select one story from up to 12 candidates, with at most two from the same publisher. The feed list combines investigative technology reporting, cybersecurity, digital rights and geopolitics with primary institutional sources. After writing, a separate review call checks the draft against the rules above and the selected source text. If the review cannot confirm compliance, generation stops without writing a file. The source publisher, URL and original publication date come from the feed; the engine does not let the model invent them.
+The editorial automation reads the official feeds configured in `editorial_engine/feeds.json`, checks recent items against existing article source URLs and titles, and asks OpenRouter to select one story from up to 12 candidates, with at most two from the same publisher. The feed list combines investigative technology reporting, cybersecurity, digital rights and geopolitics with primary institutional sources. After generation, a separate review call checks the article against the rules above and the selected source text. If the review cannot confirm compliance, generation stops without writing a file. The source publisher, URL and original publication date come from the feed; the engine does not let the model invent them.
 
 To run locally, set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` in the environment, then run:
 
@@ -91,6 +91,6 @@ python -m editorial_engine
 
 For GitHub Actions, set the repository variable `OPENROUTER_MODEL` under **Settings → Secrets and variables → Actions → Variables**. Set it to the desired OpenRouter model ID in `provider/model[:variant]` format. Set `OPENROUTER_API_KEY` separately under **Secrets** on the same settings page. The workflow validates both values before installing dependencies or contacting the provider. No production model ID is hard-coded in the repository.
 
-The workflow at `.github/workflows/editorial.yml` runs daily at 05:23 Europe/Rome and can also be started manually from GitHub Actions. It validates the draft with the existing site tests and production build, commits it to the branch used for the run, and uploads it as an artifact. A push to `main` triggers `.github/workflows/deploy.yml`, which builds and deploys the site to GitHub Pages; generated articles are therefore published automatically when the scheduled workflow succeeds.
+The workflow at `.github/workflows/editorial.yml` runs daily at 05:23 Europe/Rome and can also be started manually from GitHub Actions. It validates the generated article with the existing site tests and production build, commits it to the branch used for the run, and uploads it as an artifact. A push to `main` triggers `.github/workflows/deploy.yml`, which builds and deploys the site to GitHub Pages; generated articles are therefore published automatically when the scheduled workflow succeeds.
 
 This workflow detects duplicates against published Markdown articles. It has no persistent memory of rejected candidates.
