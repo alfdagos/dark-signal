@@ -2,8 +2,12 @@ name: Editorial automation
 
 on:
   schedule:
-    - cron: "23 5 * * *"
-      timezone: "Europe/Rome"
+    # GitHub cron is UTC-only and best-effort (runs can be delayed or dropped).
+    # 04:23 UTC = 05:23/06:23 in Rome; the later runs are backups that exit early
+    # when an article has already been published today.
+    - cron: "23 4 * * *"
+    - cron: "47 6 * * *"
+    - cron: "13 9 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,13 +20,25 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
       VITE_BASE_PATH: /dark-signal/
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Skip if an article was already published today
+        id: gate
+        run: |
+          today="$(date -u +%F)"
+          if [[ "${{ github.event_name }}" == "schedule" ]] && grep -rqs "^publishedAt: \"$today" content/articles; then
+            echo "An article was already published on $today; nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Validate OpenRouter settings
+        if: steps.gate.outputs.skip != 'true'
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
@@ -39,26 +55,34 @@ jobs:
             exit 1
           fi
       - name: Install Bun
+        if: steps.gate.outputs.skip != 'true'
         uses: oven-sh/setup-bun@v2
       - name: Set up Python
+        if: steps.gate.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install site dependencies
+        if: steps.gate.outputs.skip != 'true'
         run: bun install --frozen-lockfile
       - name: Test editorial engine
+        if: steps.gate.outputs.skip != 'true'
         run: python -m unittest discover -s editorial_engine/tests -v
       - name: Test publication
+        if: steps.gate.outputs.skip != 'true'
         run: bun run test
       - name: Generate article
+        if: steps.gate.outputs.skip != 'true'
         id: generate
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python -m editorial_engine
       - name: Validate article and build site
+        if: steps.gate.outputs.skip != 'true'
         run: bun run build
 
       - name: Commit generated article
+        if: steps.gate.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -66,12 +90,35 @@ jobs:
           git diff --cached --quiet || git commit -m "Add generated editorial article"
 
       - name: Push generated article
-        run: git push origin HEAD:${{ github.ref_name }}
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          for attempt in 1 2 3; do
+            git pull --rebase origin "${{ github.ref_name }}" && git push origin "HEAD:${{ github.ref_name }}" && exit 0
+            echo "Push attempt $attempt failed; retrying..."
+            sleep $((attempt * 5))
+          done
+          exit 1
 
       - name: Upload generated article
+        if: steps.gate.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: dark-signal-editorial-${{ github.run_number }}
           path: ${{ steps.generate.outputs.article_path }}
           if-no-files-found: error
           retention-days: 7
+
+  notify-failure:
+    needs: generate
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue about the failed run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" \
+            --title "Editorial automation failed ($(date -u +%F))" \
+            --body "The run failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
