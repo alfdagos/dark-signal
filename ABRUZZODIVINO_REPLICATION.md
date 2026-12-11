@@ -69,7 +69,7 @@ La documentazione esistente in [`EDITORIAL.md`](./EDITORIAL.md) descrive ancora 
 
 È stato inoltre individuato un problema specifico per gli eventi schedulati: `inputs.model` esiste per l'avvio manuale, ma non per `schedule`. La configurazione consigliata evita il problema usando `vars.OPENROUTER_MODEL` come unica fonte del modello. La modifica locale al workflow di DARK SIGNAL deve essere inclusa in un commit e inviata a GitHub prima che diventi effettiva sul workflow remoto.
 
-La schedulazione locale desiderata è 05:23 Europe/Rome. GitHub Actions supporta il campo `timezone` con un identificatore IANA; lo snippet qui sotto evita la conversione manuale CET/CEST. Le modifiche locali al workflow non sono attive su GitHub finché non vengono pubblicate.
+**Correzione (11 dicembre 2026):** su DARK SIGNAL il campo `timezone` nel blocco `schedule` e lo schedule stesso non hanno mai funzionato; non usarli come unico avvio. Vedere la sezione "Avvio giornaliero" in [`EDITORIAL.md`](./EDITORIAL.md) e il trigger esterno in [`ACQUISTO_CONSAPEVOLE_REPLICATION.md`](./ACQUISTO_CONSAPEVOLE_REPLICATION.md). Le modifiche locali al workflow non sono attive su GitHub finché non vengono pubblicate.
 
 ## Struttura suggerita per una replica isolata
 

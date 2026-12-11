@@ -94,3 +94,19 @@ For GitHub Actions, set the repository variable `OPENROUTER_MODEL` under **Setti
 The workflow at `.github/workflows/editorial.yml` runs daily at 04:23 UTC (05:23/06:23 Rome) with backup schedules at 06:47 and 09:13 UTC that exit early if an article was already published that day, and can also be started manually from GitHub Actions. It validates the generated article with the existing site tests and production build, commits it to the branch used for the run, and uploads it as an artifact. A push to `main` triggers `.github/workflows/deploy.yml`, which builds and deploys the site to GitHub Pages; generated articles are therefore published automatically when the scheduled workflow succeeds.
 
 This workflow detects duplicates against published Markdown articles. It has no persistent memory of rejected candidates.
+
+### Avvio giornaliero: GitHub `schedule` non affidabile, trigger esterno
+
+Sul repository `dark-signal` GitHub non ha mai emesso un solo evento `schedule` (verificato il 11 dicembre 2026 su 64 run, anche con un workflow di prova a cron ogni 10 minuti rimasto attivo circa 50 minuti). Un altro repository dello stesso account con cron settimanale funziona, quindi il problema è del repository e non della sintassi. I cron in `editorial.yml` restano come riserva, ma **l'avvio affidabile è un trigger esterno** che chiama `workflow_dispatch`:
+
+1. Crea un fine-grained personal access token limitato al solo repository, permesso **Actions: Read and write**, con scadenza lunga. Annota la data di scadenza: alla scadenza l'automazione si ferma senza errori visibili.
+2. Su un servizio di cron esterno (per esempio cron-job.org) crea un job:
+   - URL: `https://api.github.com/repos/alfdagos/dark-signal/actions/workflows/editorial.yml/dispatches`
+   - Metodo `POST`, body `{"ref":"main"}`
+   - Header: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`, `Content-Type: application/json`
+   - Orario: ogni giorno alle 05:30 Europe/Rome; un secondo job di riserva alle 09:00. Risposta attesa: HTTP 204.
+3. Il workflow è idempotente: se esiste già un articolo con `publishedAt` di oggi (UTC) esce senza generare, quindi i job ripetuti non creano duplicati. Per forzare una nuova generazione usare **Run workflow** con `force` attivo.
+
+Diagnosi se una mattina non esce l'articolo: Actions → Editorial automation → controllare se esiste un run con evento `workflow_dispatch` alle ore previste. Nessun run = job esterno o token (scaduto/revocato); run in errore = si apre una issue automatica con il link. Le impostazioni richieste sono Settings → Actions → General → **Read and write permissions**.
+
+Non usare `timezone:` nel blocco `schedule` e non basarsi sul solo cron di GitHub: è best-effort e qui non è mai partito.
