@@ -9,6 +9,11 @@ on:
     - cron: "47 6 * * *"
     - cron: "13 9 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Generate even if an article was already published today"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -31,7 +36,7 @@ jobs:
         id: gate
         run: |
           today="$(date -u +%F)"
-          if [[ "${{ github.event_name }}" == "schedule" ]] && grep -rqs "^publishedAt: \"$today" content/articles; then
+          if [[ "${{ inputs.force }}" != "true" ]] && grep -rqs "^publishedAt: \"$today" content/articles; then
             echo "An article was already published on $today; nothing to do."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
