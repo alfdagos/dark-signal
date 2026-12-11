@@ -1,0 +1,16 @@
+name: Schedule probe
+
+# Temporary diagnostic: checks whether GitHub fires `schedule` events for this repository at all.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "schedule fired at $(date -u)"
