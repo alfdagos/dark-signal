@@ -581,3 +581,48 @@ class ArticleValidationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CoverSelectionTests(unittest.TestCase):
+    def test_rotates_covers_and_prefers_unused_then_oldest(self) -> None:
+        from editorial_engine.covers import Cover, choose_cover
+
+        covers = [
+            Cover("assets/a.jpg", "A", ("breach",)),
+            Cover("assets/b.jpg", "B", ("breach",)),
+            Cover("assets/c.jpg", "C", ("watched",)),
+        ]
+        self.assertEqual(choose_cover("breach", covers, []).file, "assets/a.jpg")
+        self.assertEqual(choose_cover("breach", covers, ["assets/a.jpg"]).file, "assets/b.jpg")
+        self.assertEqual(
+            choose_cover("breach", covers, ["assets/b.jpg", "assets/a.jpg"]).file, "assets/a.jpg"
+        )
+        self.assertIsNone(choose_cover("machine", covers, []))
+
+    def test_manifest_skips_missing_files_and_invalid_entries(self) -> None:
+        import json
+        import tempfile
+        from editorial_engine.covers import load_covers
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "assets").mkdir()
+            (root / "assets" / "ok.jpg").write_bytes(b"x")
+            manifest = root / "covers.json"
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "covers": [
+                            {"file": "assets/ok.jpg", "alt": "ok", "categories": ["breach"]},
+                            {"file": "assets/missing.jpg", "alt": "m", "categories": ["breach"]},
+                            {"file": "../evil.jpg", "alt": "e", "categories": ["breach"]},
+                            {"file": "assets/ok.jpg", "alt": "", "categories": ["breach"]},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            warnings: list[str] = []
+            covers = load_covers(manifest, root, warnings)
+            self.assertEqual([c.file for c in covers], ["assets/ok.jpg"])
+            self.assertEqual(len(warnings), 3)

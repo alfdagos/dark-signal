@@ -111,7 +111,12 @@ def _yaml_string(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
-def render_article(draft: ArticleDraft, candidate: Candidate, published_at: datetime) -> str:
+def render_article(
+    draft: ArticleDraft,
+    candidate: Candidate,
+    published_at: datetime,
+    cover: tuple[str, str] | None = None,
+) -> str:
     if published_at.tzinfo is None or published_at.utcoffset() != timezone.utc.utcoffset(published_at):
         raise RuntimeError("The editorial publication timestamp must be timezone-aware UTC.")
     try:
@@ -121,7 +126,7 @@ def render_article(draft: ArticleDraft, candidate: Candidate, published_at: date
     if source_date.isoformat() != candidate.source_date:
         raise RuntimeError(f"Invalid source publication date: {candidate.source_date}")
 
-    image, image_alt = ARTICLE_ASSETS[draft.category]
+    image, image_alt = cover or ARTICLE_ASSETS[draft.category]
     timestamp = published_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     front_matter = [
         "---",

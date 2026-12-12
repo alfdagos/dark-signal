@@ -6,6 +6,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .covers import choose_cover, load_covers, recent_cover_usage
 from .model import review_article, select_candidate, write_article
 from .publisher import choose_output_path, render_article, validate_draft
 from .sources import (
@@ -83,7 +84,17 @@ def generate_draft(output_directory: Path, model: str) -> Path:
 
     output_directory.mkdir(parents=True, exist_ok=True)
     output_path = choose_output_path(draft.title, candidate.source_date, output_directory)
-    markdown = render_article(draft, candidate, datetime.now(timezone.utc))
+    cover_warnings: list[str] = []
+    covers = load_covers(ROOT / "editorial_engine" / "covers.json", ROOT / "public", cover_warnings)
+    for warning in cover_warnings:
+        print(f"Warning: {warning}", file=sys.stderr)
+    chosen = choose_cover(draft.category, covers, recent_cover_usage(output_directory))
+    markdown = render_article(
+        draft,
+        candidate,
+        datetime.now(timezone.utc),
+        (chosen.file, chosen.alt) if chosen else None,
+    )
     with output_path.open("x", encoding="utf-8", newline="\n") as output:
         output.write(markdown)
     _write_github_output(output_path)

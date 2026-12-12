@@ -1,0 +1,28 @@
+{
+  "covers": [
+    {
+      "file": "assets/hardware.jpg",
+      "alt": "Immagine illustrativa di circuiti e componenti di un server",
+      "categories": [
+        "breach",
+        "manipulated",
+        "underground"
+      ]
+    },
+    {
+      "file": "assets/datacenter.jpg",
+      "alt": "Immagine illustrativa di un centro di elaborazione dati",
+      "categories": [
+        "machine",
+        "infrastructure"
+      ]
+    },
+    {
+      "file": "assets/surveillance.jpg",
+      "alt": "Immagine illustrativa di telecamere su una facciata",
+      "categories": [
+        "watched"
+      ]
+    }
+  ]
+}

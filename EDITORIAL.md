@@ -110,3 +110,13 @@ Sul repository `dark-signal` GitHub non ha mai emesso un solo evento `schedule` 
 Diagnosi se una mattina non esce l'articolo: Actions → Editorial automation → controllare se esiste un run con evento `workflow_dispatch` alle ore previste. Nessun run = job esterno o token (scaduto/revocato); run in errore = si apre una issue automatica con il link. Le impostazioni richieste sono Settings → Actions → General → **Read and write permissions**.
 
 Non usare `timezone:` nel blocco `schedule` e non basarsi sul solo cron di GitHub: è best-effort e qui non è mai partito.
+
+## Immagini di copertina
+
+Le copertine sono file in `public/assets/` (consigliato `public/assets/covers/`, JPG/WebP, circa 1600×900, sotto 300 KB). Ogni immagine usabile dal generatore è registrata in `editorial_engine/covers.json` con percorso, testo alternativo descrittivo in italiano e le categorie per cui è adatta (una stessa immagine può servire più categorie):
+
+```json
+{ "file": "assets/covers/server-room.jpg", "alt": "Corridoio di una sala server illuminata di blu", "categories": ["breach", "infrastructure"] }
+```
+
+Per ogni nuovo articolo il generatore sceglie tra le immagini della sua categoria quella non usata o usata meno di recente (a parità, l'ordine del manifest). Un file mancante o una voce non valida viene scartata con un warning; se nessuna immagine è disponibile per la categoria si usa la mappa di ripiego `ARTICLE_ASSETS` in `publisher.py`. Un'immagine non registrata nel manifest non viene mai usata automaticamente.
