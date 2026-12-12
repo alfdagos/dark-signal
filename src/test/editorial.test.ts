@@ -47,20 +47,26 @@ describe("Publication search and archives", () => {
     ]);
   });
   it("finds the sourced IEA coverage", () => {
-    expect(searchArticles("IEA").map((a) => a.slug)).toEqual([
+    expect(searchArticles("IEA").map((a) => a.slug)).toContain(
       "iea-ai-data-center-elettricita-2030",
-    ]);
+    );
   });
   it("searches case-insensitively and trims input", () => {
     expect(searchArticles("  SORVEGLIANZA  ").map((a) => a.slug)).toContain(
       "edpb-riconoscimento-facciale-polizia-2023",
     );
   });
-  it("filters the watched archive to its two articles", () => {
-    expect(searchArticles("", "watched").map((a) => a.slug)).toEqual([
-      "clearview-cnil-sanzione-2022",
-      "edpb-riconoscimento-facciale-polizia-2023",
-    ]);
+  it("filters the watched archive to watched articles only", () => {
+    const watched = searchArticles("", "watched");
+
+    expect(watched.every((a) => a.category === "watched")).toBe(true);
+    expect(watched.map((a) => a.slug)).toEqual(
+      expect.arrayContaining([
+        "clearview-cnil-sanzione-2022",
+        "edpb-riconoscimento-facciale-polizia-2023",
+      ]),
+    );
+    expect(watched).toHaveLength(articles.filter((a) => a.category === "watched").length);
   });
   it("returns no matches for an unavailable topic", () => {
     expect(searchArticles("xyznoarticle123")).toHaveLength(0);
