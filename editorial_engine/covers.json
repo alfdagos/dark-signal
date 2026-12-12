@@ -23,6 +23,99 @@
       "categories": [
         "watched"
       ]
+    },
+    {
+      "file": "assets/covers/Aeroporto_Ritardi.jpeg",
+      "alt": "Immagine illustrativa di un terminal aeroportuale di notte: tabelloni delle partenze rossi, passeggeri in coda e viaggiatori in attesa mentre fuori piove",
+      "categories": [
+        "infrastructure",
+        "breach"
+      ]
+    },
+    {
+      "file": "assets/covers/Analista_Notturno.jpeg",
+      "alt": "Immagine illustrativa di un analista che di notte lavora davanti a più monitor con documenti, mappe satellitari e appunti",
+      "categories": [
+        "manipulated",
+        "watched",
+        "breach"
+      ]
+    },
+    {
+      "file": "assets/covers/Corridoio_Server.jpeg",
+      "alt": "Immagine illustrativa di un tecnico che cammina in un corridoio di armadi di rete con fasci di cavi gialli e blu",
+      "categories": [
+        "infrastructure",
+        "breach"
+      ]
+    },
+    {
+      "file": "assets/covers/Data_Center.jpeg",
+      "alt": "Immagine illustrativa di un tecnico che lavora con un portatile davanti ai rack aperti di un centro dati",
+      "categories": [
+        "infrastructure",
+        "machine",
+        "breach"
+      ]
+    },
+    {
+      "file": "assets/covers/Edificio_Sorvegliato.jpeg",
+      "alt": "Immagine illustrativa di un edificio in cemento con molte telecamere di sorveglianza all'ingresso, barriere e un'auto delle forze dell'ordine",
+      "categories": [
+        "watched"
+      ]
+    },
+    {
+      "file": "assets/covers/Laboratorio_Dati.jpeg",
+      "alt": "Immagine illustrativa di due ricercatori davanti a più monitor con codice, grafici e un'analisi video di una strada",
+      "categories": [
+        "machine",
+        "watched"
+      ]
+    },
+    {
+      "file": "assets/covers/Laboratorio_Hacker.jpeg",
+      "alt": "Immagine illustrativa di un gruppo di persone che saldano circuiti e lavorano con portatili in un laboratorio hacker autogestito",
+      "categories": [
+        "underground",
+        "breach"
+      ]
+    },
+    {
+      "file": "assets/covers/Redazione_Monitor.jpeg",
+      "alt": "Immagine illustrativa di tre persone in una redazione che analizzano sui monitor una rete di profili social, con televisori accesi sullo sfondo",
+      "categories": [
+        "manipulated"
+      ]
+    },
+    {
+      "file": "assets/covers/Sportello_Pubblico.jpeg",
+      "alt": "Immagine illustrativa di uno sportello di un ufficio pubblico con impiegati dietro ai vetri e cittadini in attesa seduti",
+      "categories": [
+        "watched",
+        "breach"
+      ]
+    },
+    {
+      "file": "assets/covers/Tecnici_Fibra.jpeg",
+      "alt": "Immagine illustrativa di due tecnici con casco e giubbotto ad alta visibilità che intervengono su un armadio stradale in fibra ottica, con un traliccio e una sottostazione elettrica sullo sfondo",
+      "categories": [
+        "infrastructure"
+      ]
+    },
+    {
+      "file": "assets/covers/Telecamere_Strada.jpeg",
+      "alt": "Immagine illustrativa di una strada cittadina vista dall'interno di un'auto, con molte telecamere e antenne montate su un palo e sulla facciata di un edificio",
+      "categories": [
+        "watched"
+      ]
+    },
+    {
+      "file": "assets/covers/Tram_Sorveglianza.jpeg",
+      "alt": "Immagine illustrativa di una strada bagnata dalla pioggia vista dal finestrino di un tram, con telecamere di sorveglianza sui pali e sui semafori",
+      "categories": [
+        "watched"
+      ]
     }
   ]
 }
