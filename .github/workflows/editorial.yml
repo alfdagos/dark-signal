@@ -36,8 +36,10 @@ jobs:
         id: gate
         run: |
           today="$(date -u +%F)"
-          if [[ "${{ inputs.force }}" != "true" ]] && grep -rqs "^publishedAt: \"$today" content/articles; then
-            echo "An article was already published on $today; nothing to do."
+          existing="$(grep -rls "^publishedAt: \"$today" content/articles || true)"
+          if [[ "${{ inputs.force }}" != "true" && -n "$existing" ]]; then
+            echo "An article was already published on $today (UTC); nothing to do. Existing file(s):"
+            echo "$existing"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
