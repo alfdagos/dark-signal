@@ -35,7 +35,7 @@ jobs:
       - name: Skip if an article was already published today
         id: gate
         run: |
-          today="$(date -u +%F)"
+          today="$(TZ=Europe/Rome date +%F)"
           existing="$(grep -rls "^publishedAt: \"$today" content/articles || true)"
           if [[ "${{ inputs.force }}" != "true" && -n "$existing" ]]; then
             echo "An article was already published on $today (UTC); nothing to do. Existing file(s):"
